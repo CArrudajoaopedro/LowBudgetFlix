@@ -5,6 +5,7 @@ import { getByUsuarioFilme as getHistorico } from "../historico_visualizacao/his
 import { getByFilme as getFaixas } from "../faixas/faixas.repository";
 import { Conteudo } from "./conteudos.entity";
 import { Faixa } from "../faixas/faixas.entity";
+import { getPaginationMetadata } from "../pagination";
 
 export async function _assertFilmeIdExiste(id: number, db: any = null)
 {
@@ -51,7 +52,7 @@ export async function getManifestoFilme(id_conteudo: number, id_usuario: number)
 export async function getFilteredPaged(dto: conteudosSchema.QueryConteudoDTO)
 {
     const {titulo, sinopse, tipo, lancamentoInicial, lancamentoFinal, duracaoMinima, duracaoMaxima, skip, limit} = dto;
-    const conteudos = await conteudosRepository.getFilteredPaged(
+    const result = await conteudosRepository.getFilteredPaged(
         titulo,
         sinopse,
         tipo,
@@ -62,8 +63,11 @@ export async function getFilteredPaged(dto: conteudosSchema.QueryConteudoDTO)
         skip,
         limit
     )
-    const responseDTO = conteudos.map((c) => conteudosSchema.ConteudoResponseSchema.parse(c));
-    return responseDTO;
+    const conteudos = result.items.map((c) => conteudosSchema.ConteudoResponseSchema.parse(c));
+    return {
+        ...getPaginationMetadata(skip ?? 0, limit ?? 100, result.total),
+        conteudos
+    };
 }
 
 export async function getById(id: number)
@@ -79,10 +83,11 @@ export async function getById(id: number)
 
 export async function getCategorias(id_conteudo: number, skip = 0, limit = 100)
 {
-    const categorias = await conteudosRepository.getCategorias(id_conteudo, skip, limit);
+    const result = await conteudosRepository.getCategorias(id_conteudo, skip, limit);
     return {
         id_conteudo: id_conteudo,
-        categorias: categorias
+        ...getPaginationMetadata(skip, limit, result.total),
+        categorias: result.items
     };
 }
 

@@ -1,6 +1,7 @@
 import * as categoriasRepository from "./categorias.repository";
 import * as appErrors from "../errors/AppErrors";
 import { ResponseCategoriaSchema } from "./categorias.schema";
+import { getPaginationMetadata } from "../pagination";
 
 export async function create(nome: string)
 {
@@ -12,16 +13,20 @@ export async function create(nome: string)
 export async function getFilteredPaged(nome: string | null | undefined, skip: number = 0, limit: number = 100)
 {
     const result = await categoriasRepository.getFilteredPaged(nome, skip, limit);
-    const categorias = result.map((c) => ResponseCategoriaSchema.parse(c));
-    return categorias;
+    const categorias = result.items.map((c) => ResponseCategoriaSchema.parse(c));
+    return {
+        ...getPaginationMetadata(skip, limit, result.total),
+        categorias
+    };
 }
 
 export async function getConteudos(id_categoria: number, skip = 0, limit = 100)
 {
-    const conteudos = await categoriasRepository.getConteudos(id_categoria, skip, limit);
+    const result = await categoriasRepository.getConteudos(id_categoria, skip, limit);
     return {
         id_categoria: id_categoria,
-        conteudos: conteudos
+        ...getPaginationMetadata(skip, limit, result.total),
+        conteudos: result.items
     };
 }
 

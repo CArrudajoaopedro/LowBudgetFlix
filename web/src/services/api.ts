@@ -33,7 +33,6 @@ export async function apiFetch(endpoint: string, options: RequestInit = {})
         {
             onUnauthorizedCallback();
         }
-        throw new Error("Sessão Expirada");
     }
     return response;
 }

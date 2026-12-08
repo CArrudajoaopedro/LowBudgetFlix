@@ -30,13 +30,20 @@ export async function getFilteredPaged(
         values.push(`%${nome}%`);
         where_clause = ` WHERE nome ILIKE $${values.length}`;
     }
+    const countValues = [...values];
     const offset_clause = ` ORDER BY nome OFFSET $${values.length + 1} ROWS FETCH FIRST $${values.length + 2} ROWS ONLY`;
     values.push(skip * limit);
     values.push(limit);
     const query = select_clause + where_clause + offset_clause + ';';
-    const result = await db.query(query, values);
-    const artistas = result.rows;
-    return artistas;
+    const countQuery = `SELECT COUNT(*) AS total FROM artistas${where_clause};`;
+    const [result, countResult] = await Promise.all([
+        db.query(query, values),
+        db.query(countQuery, countValues)
+    ]);
+    return {
+        items: result.rows,
+        total: Number(countResult.rows[0].total)
+    };
 }
 
 export async function update(id: number, fields: any, db: Pool | PoolClient = pool)

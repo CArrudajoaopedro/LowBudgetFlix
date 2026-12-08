@@ -48,6 +48,10 @@ export function AuthProvider({children}: {children: ReactNode})
             }
         );
         const loginData = await loginResponse.json();
+        if (!loginResponse.ok)
+        {
+            throw Error(`${JSON.stringify(loginData.error.message)}`);
+        }
         saveToken(loginData.token);
         const userResponse = await apiFetch("/api/usuarios/me");
         const userData = await userResponse.json();

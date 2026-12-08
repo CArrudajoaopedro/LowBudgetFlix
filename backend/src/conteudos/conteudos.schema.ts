@@ -8,8 +8,8 @@ export const QueryConteudoSchema = z.object({
     lancamentoFinal: z.date(),
     duracaoMinima: z.int(),
     duracaoMaxima: z.int(),
-    skip: z.int().default(0),
-    limit: z.int().max(1000).default(100)
+    skip: z.coerce.number().int().min(0).default(0),
+    limit: z.coerce.number().int().min(1).max(1000).default(100)
 }).partial();
 
 export const CreateConteudoSchema = z.object({
@@ -33,12 +33,13 @@ export const ConteudoResponseSchema = z.object({
     tipo: z.enum(["filme", "serie"]),
     lancamento: z.date(),
     duracao: z.int().nullable(),
-    criado_em: z.date()
+    criado_em: z.date(),
+    url_thumbnail: z.string().nullable().optional()
 })
 
 export const QueryCategoriasConteudoSchema = z.object({
-    skip: z.int().default(0),
-    limit: z.int().max(1000).default(100)
+    skip: z.coerce.number().int().min(0).default(0),
+    limit: z.coerce.number().int().min(1).max(1000).default(100)
 })
 
 export const InsertCategoriaConteudoSchema = z.object({
