@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { apiFetch } from "../services/api";
 import { Navbar } from "../components/Navbar";
 import { Pagination } from "../components/Pagination";
+import { ConteudoCard } from "../components/ConteudoCard";
 
 export function HomePage() {
   const [conteudos, setConteudos] = useState<any[]>([]);
@@ -103,18 +103,7 @@ export function HomePage() {
       ) : (
         <div className="catalogo-grid">
           {conteudos.map((item) => (
-            <Link to={`/conteudo/${item.id}`} key={item.id} className="conteudo-card">
-              <img
-                src={item.url_thumbnail || "https://placehold.co/300x450/181a20/a1a1aa?text=Sem+Capa"}
-                alt={item.titulo}
-              />
-              <div style={{ padding: "12px" }}>
-                <h3 style={{ fontSize: "1rem", marginBottom: "4px" }}>{item.titulo}</h3>
-                <span style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
-                  {item.lancamento ? new Date(item.lancamento).getFullYear() : "N/A"} • {item.tipo}
-                </span>
-              </div>
-            </Link>
+            <ConteudoCard conteudo={item}/>
           ))}
         </div>
       )}
