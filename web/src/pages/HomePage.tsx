@@ -2,15 +2,14 @@ import { useEffect, useState } from "react";
 import { apiFetch } from "../services/api";
 import { Navbar } from "../components/Navbar";
 import { Pagination } from "../components/Pagination";
-import { ConteudoCard } from "../components/ConteudoCard";
+import { CategorySidebar } from "../components/CategoriasSidebar";
+import { ConteudosGrid } from "../components/ConteudosGrid";
 
 export function HomePage() {
   const [conteudos, setConteudos] = useState<any[]>([]);
-  const [categorias, setCategorias] = useState<any[]>([]);
   const [busca, setBusca] = useState("");
   const [pagina, setPagina] = useState(1);
   const [totalPaginas, setTotalPaginas] = useState(0);
-  const [categoriaSelecionada, setCategoriaSelecionada] = useState<number | "TODAS">("TODAS");
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
 
@@ -25,16 +24,11 @@ export function HomePage() {
         {
           filters.push(`titulo=${encodeURI(busca.trim())}`);
         }
-        const [listaConteudosResponse, listaCategoriasResponse] = await Promise.all([
-          apiFetch(`/api/conteudos?${filters.join("&")}`),
-          apiFetch("/api/categorias"),
-        ]);
+        const listaConteudosResponse = await apiFetch(`/api/conteudos?${filters.join("&")}`);
         const listaConteudos = await listaConteudosResponse.json();
-        const listaCategorias = await listaCategoriasResponse.json();
         setConteudos(listaConteudos.conteudos);
         setTotalPaginas(listaConteudos.totalPaginas);
         setPagina((atual) => Math.min(atual, Math.max(listaConteudos.totalPaginas, 1)));
-        setCategorias(listaCategorias.categorias);
       } catch (err) {
         setErro(err instanceof Error ? err.message : "Erro ao carregar o catálogo.");
       } finally {
@@ -74,39 +68,15 @@ export function HomePage() {
           style={{ flex: 1, minWidth: "240px" }}
         />
 
-        <select
-          className="select"
-          value={categoriaSelecionada}
-          onChange={(e) =>
-            setCategoriaSelecionada(e.target.value === "TODAS" ? "TODAS" : Number(e.target.value))
-          }
-          style={{ width: "220px" }}
-        >
-          <option value="TODAS">Todas as categorias</option>
-          {categorias.map((cat) => (
-            <option key={cat.id} value={cat.id}>
-              {cat.nome}
-            </option>
-          ))}
-        </select>
+        <div style={{ display: "flex", gap: "12px", marginBottom: "28px", alignItems: "center" }}>
+          <CategorySidebar/>
+        </div>
       </div>
 
       {erro && <p className="error-msg">{erro}</p>}
 
       {/* Grade de Conteúdos */}
-      {conteudos.length === 0 ? (
-        <div className="card" style={{ textAlign: "center", padding: "40px" }}>
-          <p style={{ color: "var(--text-secondary)" }}>
-            Nenhum conteúdo encontrado para os filtros atuais.
-          </p>
-        </div>
-      ) : (
-        <div className="catalogo-grid">
-          {conteudos.map((item) => (
-            <ConteudoCard conteudo={item}/>
-          ))}
-        </div>
-      )}
+      <ConteudosGrid conteudos={conteudos}/>
       <Pagination paginaAtual={pagina} totalPaginas={totalPaginas} onMudarPagina={onMudarPagina}/>
     </div>
   );
