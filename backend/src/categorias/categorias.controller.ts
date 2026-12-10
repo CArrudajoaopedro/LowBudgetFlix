@@ -8,11 +8,18 @@ export async function getFilteredPaged(req: Request, res: Response, next: NextFu
     res.status(200).json(categorias);
 }
 
+export async function getById(req: Request, res: Response, next: NextFunction)
+{
+    const id = res.locals.params.id;
+    const categoria = await categoriasService.getById(id);
+    res.status(200).json(categoria);
+}
+
 export async function getConteudos(req: Request, res: Response, next: NextFunction)
 {
     const id = res.locals.params.id;
-    const {skip, limit} = res.locals.query;
-    const conteudos = await categoriasService.getConteudos(id, skip, limit);
+    const {titulo, skip, limit} = res.locals.query;
+    const conteudos = await categoriasService.getConteudos(id, titulo, skip, limit);
     res.status(200).json(conteudos);
 }
 

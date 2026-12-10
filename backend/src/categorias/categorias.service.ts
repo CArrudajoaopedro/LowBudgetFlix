@@ -2,6 +2,7 @@ import * as categoriasRepository from "./categorias.repository";
 import * as appErrors from "../errors/AppErrors";
 import { ResponseCategoriaSchema } from "./categorias.schema";
 import { getPaginationMetadata } from "../pagination";
+import { ConteudoResponseSchema } from "../conteudos/conteudos.schema";
 
 export async function create(nome: string)
 {
@@ -20,13 +21,24 @@ export async function getFilteredPaged(nome: string | null | undefined, skip: nu
     };
 }
 
-export async function getConteudos(id_categoria: number, skip = 0, limit = 100)
+export async function getById(id: number)
 {
-    const result = await categoriasRepository.getConteudos(id_categoria, skip, limit);
+    const result = await categoriasRepository.getById(id);
+    if (!result)
+    {
+        throw new appErrors.NotFoundError("Categoria não encontrada");
+    }
+    return ResponseCategoriaSchema.parse(result);
+}
+
+export async function getConteudos(id_categoria: number, titulo: string | null | undefined, skip = 0, limit = 100)
+{
+    const result = await categoriasRepository.getConteudos(id_categoria, titulo, skip, limit);
+    const conteudos = result.items.map((i) => ConteudoResponseSchema.parse(i));
     return {
         id_categoria: id_categoria,
         ...getPaginationMetadata(skip, limit, result.total),
-        conteudos: result.items
+        conteudos
     };
 }
 

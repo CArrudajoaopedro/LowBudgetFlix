@@ -34,21 +34,43 @@ export async function getFilteredPaged(
     };
 }
 
-export async function getConteudos(id_categoria: number, skip = 0, limit = 100)
+export async function getById(id: number, db: Pool | PoolClient = pool)
 {
+    const query = "SELECT * FROM categorias WHERE id = $1;";
+    const result = await db.query(query, [id]);
+    if (!result.rows[0])
+    {
+        return null;
+    }
+    return new Categoria(result.rows[0]);
+}
+
+export async function getConteudos(id_categoria: number, titulo: string | null | undefined, skip = 0, limit = 100)
+{
+    const values: (number | string)[] = [id_categoria];
+    let where_clause = "cat_con.id_categoria = $1";
+    if (titulo)
+    {
+        values.push(`%${titulo}%`);
+        where_clause += ` AND con.titulo ILIKE $${values.length}`;
+    }
     const query = `SELECT con.* FROM categorias_conteudos AS cat_con
     JOIN conteudos AS con
     ON cat_con.id_conteudo = con.id
-    WHERE cat_con.id_categoria = $1
-    ORDER BY con.titulo OFFSET $2 ROWS FETCH FIRST $3 ROWS ONLY;`;
-    const values = [id_categoria, skip * limit, limit];
-    const countQuery = "SELECT COUNT(*) AS total FROM categorias_conteudos WHERE id_categoria = $1;";
+    WHERE ${where_clause}
+    ORDER BY con.titulo OFFSET $${values.length + 1} ROWS FETCH FIRST $${values.length + 2} ROWS ONLY;`;
+    const countQuery = `SELECT COUNT(*) AS total FROM categorias_conteudos AS cat_con
+    JOIN conteudos AS con
+    ON cat_con.id_conteudo = con.id
+    WHERE ${where_clause};`;
+    const countValues = [...values];
+    values.push(skip * limit, limit);
     const [result, countResult] = await Promise.all([
         pool.query(query, values),
-        pool.query(countQuery, [id_categoria])
+        pool.query(countQuery, countValues)
     ]);
     return {
-        items: result.rows.map((c) => new Conteudo(c)),
+        items: result.rows,
         total: Number(countResult.rows[0].total)
     };
 }
