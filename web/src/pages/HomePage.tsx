@@ -54,8 +54,24 @@ export function HomePage() {
   return (
     <div className="container">
       <Navbar/>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            margin: "24px 0 16px",
+            flexWrap: "wrap",
+            gap: "12px",
+          }}
+        >
+          <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>
+            Catalogo completo
+          </h1>
+        </div>
       {/* Barra de Busca e Filtro */}
       <div style={{ display: "flex", gap: "12px", marginBottom: "28px", flexWrap: "wrap" }}>
+        <CategorySidebar/>
+        
         <input
           type="text"
           className="input"
@@ -67,10 +83,6 @@ export function HomePage() {
           }}
           style={{ flex: 1, minWidth: "240px" }}
         />
-
-        <div style={{ display: "flex", gap: "12px", marginBottom: "28px", alignItems: "center" }}>
-          <CategorySidebar/>
-        </div>
       </div>
 
       {erro && <p className="error-msg">{erro}</p>}
