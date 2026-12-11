@@ -5,6 +5,7 @@ import { Navbar } from "../components/Navbar";
 import { Pagination } from "../components/Pagination";
 import { CategorySidebar } from "../components/CategoriasSidebar";
 import { ConteudosGrid } from "../components/ConteudosGrid";
+import { Loading } from "../components/Loading";
 
 export function CategoriaConteudosPage() {
   const { id } = useParams<{ id: string }>();
@@ -76,11 +77,7 @@ export function CategoriaConteudosPage() {
   };
 
   if (loading) {
-    return (
-      <div className="container" style={{ textAlign: "center", marginTop: "60px" }}>
-        <p style={{ color: "var(--text-secondary)" }}>Carregando conteúdos da categoria...</p>
-      </div>
-    );
+    return <Loading text="conteúdos da categoria"/>;
   }
 
   return (

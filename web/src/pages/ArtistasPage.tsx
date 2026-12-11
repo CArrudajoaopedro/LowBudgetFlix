@@ -3,6 +3,7 @@ import { apiFetch } from "../services/api";
 import { Navbar } from "../components/Navbar";
 import { Pagination } from "../components/Pagination";
 import { ArtistasGrid } from "../components/ArtistasGrid";
+import { Loading } from "../components/Loading";
 
 export function ArtistasPage() {
   const [artistas, setArtistas] = useState<any[]>([]);
@@ -18,7 +19,7 @@ export function ArtistasPage() {
       setErro("");
 
       try {
-        const filters = [`skip=${pagina - 1}`, "limit=8"];
+        const filters = [`skip=${pagina - 1}`, "limit=50"];
 
         if (busca.trim()) {
           filters.push(`nome=${encodeURIComponent(busca.trim())}`);
@@ -55,11 +56,7 @@ export function ArtistasPage() {
   };
 
   if (loading) {
-    return (
-      <div className="container" style={{ textAlign: "center", marginTop: "60px" }}>
-        <p style={{ color: "var(--text-secondary)" }}>Carregando artistas...</p>
-      </div>
-    );
+    return <Loading text="artistas"/>;
   }
 
   return (

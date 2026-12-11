@@ -4,6 +4,7 @@ import { Navbar } from "../components/Navbar";
 import { Pagination } from "../components/Pagination";
 import { CategorySidebar } from "../components/CategoriasSidebar";
 import { ConteudosGrid } from "../components/ConteudosGrid";
+import { Loading } from "../components/Loading";
 
 export function HomePage() {
   const [conteudos, setConteudos] = useState<any[]>([]);
@@ -18,7 +19,7 @@ export function HomePage() {
       try {
         const filters = [
           `skip=${pagina - 1}`,
-          "limit=1"
+          "limit=50"
         ];
         if (busca.trim())
         {
@@ -43,12 +44,9 @@ export function HomePage() {
     setPagina(Math.min(Math.max(novaPagina, 1), Math.max(totalPaginas, 1)));
   };
 
-  if (loading) {
-    return (
-      <div className="container" style={{ textAlign: "center", marginTop: "60px" }}>
-        <p style={{ color: "var(--text-secondary)" }}>Carregando catálogo...</p>
-      </div>
-    );
+  if (loading)
+  {
+    return <Loading text="conteúdos"/>;
   }
 
   return (
