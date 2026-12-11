@@ -30,17 +30,15 @@ export function Navbar() {
               Catálogo
             </NavLink>
 
+            <NavLink to="/artistas" style={navLinkStyle}>
+              Artistas
+            </NavLink>
+
             {isAdmin && (
               <>
                 <span style={{ color: "var(--border-color)" }}>|</span>
-                <NavLink to="/admin/conteudos" style={navLinkStyle}>
-                  Conteúdos
-                </NavLink>
-                <NavLink to="/admin/categorias" style={navLinkStyle}>
-                  Categorias
-                </NavLink>
-                <NavLink to="/admin/artistas" style={navLinkStyle}>
-                  Artistas
+                <NavLink to="/admin" style={navLinkStyle}>
+                  Administração
                 </NavLink>
               </>
             )}

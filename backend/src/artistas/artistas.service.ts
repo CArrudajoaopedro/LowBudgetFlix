@@ -21,6 +21,16 @@ export async function getFilteredPaged(nome: string | null | undefined, skip: nu
     };
 }
 
+export async function getById(id: number)
+{
+    const result = await artistasRepository.getById(id);
+    if (!result)
+    {
+        throw new appErrors.NotFoundError("Artista não encontrado");
+    }
+    return ResponseArtistaSchema.parse(result);
+}
+
 export async function update(id: number, dto: UpdateArtistaDTO)
 {
     const result = await artistasRepository.update(id, dto);

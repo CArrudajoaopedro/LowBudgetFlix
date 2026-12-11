@@ -46,6 +46,17 @@ export async function getFilteredPaged(
     };
 }
 
+export async function getById(id: number, db: Pool | PoolClient = pool)
+{
+    const query = "SELECT * FROM artistas WHERE id = $1;";
+    const result = await db.query(query, [id]);
+    if (!result.rows[0])
+    {
+        return null;
+    }
+    return new Artista(result.rows[0]);
+}
+
 export async function update(id: number, fields: any, db: Pool | PoolClient = pool)
 {
     const update_clause = "UPDATE artistas";

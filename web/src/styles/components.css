@@ -279,3 +279,76 @@
   font-size: 0.85rem;
   color: var(--text-secondary);
 }
+
+/* Grade e Cards de Artistas */
+.artistas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.artista-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.artista-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.artista-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.artista-participacoes {
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+}
+
+.participacoes-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.participacao-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background-color: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+
+.participacao-link {
+  color: var(--text-primary);
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.participacao-link:hover {
+  color: var(--accent-primary);
+}
+
+.participacao-papel {
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: rgba(229, 9, 20, 0.15);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
