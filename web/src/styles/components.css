@@ -438,3 +438,140 @@
     justify-content: center;
   }
 }
+
+/* Página de Detalhes do Conteúdo (ConteudoPage) */
+.conteudo-hero {
+  display: flex;
+  gap: 28px;
+  padding: 28px;
+  background: linear-gradient(135deg, var(--bg-secondary) 0%, #1a1216 100%);
+  border: 1px solid var(--border-color);
+  align-items: flex-start;
+}
+
+.conteudo-hero-capa {
+  width: 220px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  flex-shrink: 0;
+}
+
+.conteudo-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.conteudo-hero-titulo {
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.meta-badge-link {
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.meta-badge-link:hover {
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+/* Abas de Temporadas e Lista de Episódios */
+.temporadas-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.episodios-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.episodio-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+}
+
+.episodio-card:hover {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-surface-hover);
+  transform: translateX(3px);
+}
+
+.episodio-numero {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.episodio-play {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  white-space: nowrap;
+}
+
+/* Cards clicáveis de Créditos (linkam para ArtistaPage) */
+.creditos-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.credito-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.credito-chip:hover {
+  border-color: var(--accent-primary);
+  background-color: var(--bg-surface-hover);
+}
+
+.credito-chip-foto {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+  .conteudo-hero {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .conteudo-hero-capa {
+    width: 170px;
+  }
+
+  .artista-meta-badges {
+    justify-content: center;
+  }
+}

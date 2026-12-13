@@ -6,6 +6,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { CategoriaConteudosPage } from "./pages/CategoriaConteudosPage";
 import { ArtistasPage } from "./pages/ArtistasPage";
 import { ArtistaPage } from "./pages/ArtistaPage";
+import { ConteudoPage } from "./pages/ConteudoPage";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
           <Route path="/login" element={<LoginPage/>}/>
           <Route path="/" element={<PrivateRoute/>}>
             <Route path="/" element={<HomePage/>}/>
+            <Route path="/conteudo/:id" element={<ConteudoPage/>}/>
             <Route path="/categorias/:id/conteudos" element={<CategoriaConteudosPage/>}/>
             <Route path="/artistas" element={<ArtistasPage />} />
             <Route path="/artistas/:id" element={<ArtistaPage />} />

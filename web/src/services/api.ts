@@ -23,7 +23,8 @@ export async function apiFetch(endpoint: string, options: RequestInit = {})
         endpoint,
         {
             ...options,
-            headers
+            headers,
+            cache: "no-store"
         }
     );
     if (response.status === 401)

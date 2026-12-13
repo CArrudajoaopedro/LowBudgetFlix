@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { apiFetch } from "../services/api";
 import { Navbar } from "../components/Navbar";
 import { Loading } from "../components/Loading";
-import { CreditosGrid } from "../components/CreditosGrid";
+import { ParticipacoesGrid } from "../components/ParticipacoesGrid";
 
 export function ArtistaPage() {
   const { id } = useParams<{ id: string }>();
@@ -116,7 +116,7 @@ export function ArtistaPage() {
       {/* Filmografia / Participações */}
       <section style={{ marginTop: "36px" }}>
         <h2 className="section-title">Filmografia e Participações</h2>
-        <CreditosGrid creditos={creditos} />
+        <ParticipacoesGrid creditos={creditos} />
       </section>
     </div>
   );

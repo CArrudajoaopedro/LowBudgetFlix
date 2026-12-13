@@ -87,7 +87,10 @@ export async function getCategorias(id_conteudo: number, skip = 0, limit = 100)
     return {
         id_conteudo: id_conteudo,
         ...getPaginationMetadata(skip, limit, result.total),
-        categorias: result.items
+        categorias: result.items.map((c) => {
+            const {id, nome} = c;
+            return {id, nome};
+        })
     };
 }
 
