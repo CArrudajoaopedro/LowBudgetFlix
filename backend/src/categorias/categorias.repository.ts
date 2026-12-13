@@ -18,26 +18,61 @@ export async function getFilteredPaged(
         values.push(`%${nome}%`);
         where_clause = ` WHERE nome ILIKE $${values.length}`;
     }
+    const countValues = [...values];
     const offset_clause = ` ORDER BY nome OFFSET $${values.length + 1} ROWS FETCH FIRST $${values.length + 2} ROWS ONLY`;
     values.push(skip * limit);
     values.push(limit);
     const query = select_clause + where_clause + offset_clause + ';';
-    const result = await db.query(query, values);
-    const categorias = result.rows;
-    return categorias;
+    const countQuery = `SELECT COUNT(*) AS total FROM categorias${where_clause};`;
+    const [result, countResult] = await Promise.all([
+        db.query(query, values),
+        db.query(countQuery, countValues)
+    ]);
+    return {
+        items: result.rows,
+        total: Number(countResult.rows[0].total)
+    };
 }
 
-export async function getConteudos(id_categoria: number, skip = 0, limit = 100)
+export async function getById(id: number, db: Pool | PoolClient = pool)
 {
+    const query = "SELECT * FROM categorias WHERE id = $1;";
+    const result = await db.query(query, [id]);
+    if (!result.rows[0])
+    {
+        return null;
+    }
+    return new Categoria(result.rows[0]);
+}
+
+export async function getConteudos(id_categoria: number, titulo: string | null | undefined, skip = 0, limit = 100)
+{
+    const values: (number | string)[] = [id_categoria];
+    let where_clause = "cat_con.id_categoria = $1";
+    if (titulo)
+    {
+        values.push(`%${titulo}%`);
+        where_clause += ` AND con.titulo ILIKE $${values.length}`;
+    }
     const query = `SELECT con.* FROM categorias_conteudos AS cat_con
     JOIN conteudos AS con
     ON cat_con.id_conteudo = con.id
-    WHERE cat_con.id_categoria = $1
-    ORDER BY con.titulo OFFSET $2 ROWS FETCH FIRST $3 ROWS ONLY;`;
-    const values = [id_categoria, skip * limit, limit];
-    const result = await pool.query(query, values);
-    const conteudos = result.rows.map((c) => new Conteudo(c));
-    return conteudos;
+    WHERE ${where_clause}
+    ORDER BY con.titulo OFFSET $${values.length + 1} ROWS FETCH FIRST $${values.length + 2} ROWS ONLY;`;
+    const countQuery = `SELECT COUNT(*) AS total FROM categorias_conteudos AS cat_con
+    JOIN conteudos AS con
+    ON cat_con.id_conteudo = con.id
+    WHERE ${where_clause};`;
+    const countValues = [...values];
+    values.push(skip * limit, limit);
+    const [result, countResult] = await Promise.all([
+        pool.query(query, values),
+        pool.query(countQuery, countValues)
+    ]);
+    return {
+        items: result.rows,
+        total: Number(countResult.rows[0].total)
+    };
 }
 
 export async function create(nome: string, db: Pool | PoolClient = pool)

@@ -60,7 +60,7 @@ export async function getById(id: number)
 
 async function _create(dto: Faixa, db: any)
 {
-    if (dto.id_conteudo)
+    if (dto.id_conteudo && dto.tipo != "thumbnail")
     {
         await _assertFilmeIdExiste(dto.id_conteudo, db);
     }

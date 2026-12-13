@@ -8,6 +8,13 @@ export async function getFilteredPaged(req: Request, res: Response, next: NextFu
     res.status(200).json(artistas);
 }
 
+export async function getById(req: Request, res: Response, next: NextFunction)
+{
+    const id = res.locals.params.id;
+    const artista = await artistasService.getById(id);
+    res.status(200).json(artista);
+}
+
 export async function create(req: Request, res: Response, next: NextFunction)
 {
     const dto = req.body;
