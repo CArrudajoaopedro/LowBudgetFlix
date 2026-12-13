@@ -18,7 +18,7 @@ export function CategorySidebar() {
         {
             const filters = [
                 `skip=${pagina - 1}`,
-                "limit=2"
+                "limit=10"
             ];
             if (busca.trim())
             {

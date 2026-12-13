@@ -106,10 +106,6 @@ export function ArtistaPage() {
               <span className="meta-badge">Nascimento: {dataNascimento}</span>
             )}
           </div>
-
-          {artista.biografia && (
-            <p className="artista-hero-bio">{artista.biografia}</p>
-          )}
         </div>
       </section>
 

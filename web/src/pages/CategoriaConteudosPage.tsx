@@ -34,7 +34,7 @@ export function CategoriaConteudosPage() {
       try {
         const filters = [
           `skip=${pagina - 1}`,
-          "limit=1", // ajuste para o limite desejado (ex: limit=12)
+          "limit=50",
         ];
 
         if (busca.trim()) {
