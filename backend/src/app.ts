@@ -1,4 +1,5 @@
 import express, {Request, Response, NextFunction} from "express";
+import path from "path"
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./docs/swagger";
 import { loadConfig } from "./config";
@@ -17,6 +18,7 @@ import creditosRoutes from "./creditos/creditos.routes";
 
 const config = loadConfig({databaseUrl: false, jwtSecret: false});
 const app = express();
+app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
 app.use(express.json());
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
     swaggerOptions: {
