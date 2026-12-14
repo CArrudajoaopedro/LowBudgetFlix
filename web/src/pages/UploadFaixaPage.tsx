@@ -235,6 +235,12 @@ export function UploadFaixaPage() {
               disabled={enviando}
               required
             />
+            <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>
+              Consulte os IDs cadastrados na página de{" "}
+              <Link to={alvo === "conteudos" ? "/admin/conteudos" : "/admin/episodios"} style={{ color: "var(--text-primary)", textDecoration: "underline" }}>
+                {alvo === "conteudos" ? "conteúdos" : "episódios"}
+              </Link>.
+            </span>
           </div>
         </div>
 

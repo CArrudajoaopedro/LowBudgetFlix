@@ -40,7 +40,7 @@ export async function upsert(obj: Credito, db: Pool | PoolClient = pool)
 
 export async function getByConteudo(id_conteudo: number)
 {
-    const query = `SELECT ar.*, cr.papel
+    const query = `SELECT cr.id AS id_credito, ar.*, cr.papel
     FROM creditos AS cr JOIN artistas AS ar
     ON cr.id_artista = ar.id
     WHERE cr.id_conteudo = $1;`;

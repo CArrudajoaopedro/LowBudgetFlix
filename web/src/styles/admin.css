@@ -1,0 +1,220 @@
+.admin-page-heading {
+  margin: 28px 0 24px;
+}
+
+.admin-page-heading h1 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-top: 4px;
+}
+
+.admin-page-heading p,
+.admin-section-card p {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin-top: 6px;
+}
+
+.admin-eyebrow {
+  color: var(--accent-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.admin-section-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.admin-section-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 132px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.admin-section-card:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-2px);
+}
+
+.admin-section-card h2 {
+  font-size: 1.08rem;
+}
+
+.admin-section-card > span {
+  color: var(--accent-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.admin-entity-heading {
+  margin-bottom: 22px;
+}
+
+.admin-back-link {
+  display: inline-block;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  margin-bottom: 18px;
+}
+
+.admin-back-link:hover {
+  color: var(--text-primary);
+}
+
+.admin-form-card {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.admin-form-card h2,
+.admin-records-heading h2 {
+  font-size: 1.12rem;
+  margin-bottom: 18px;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.admin-form-grid .form-group {
+  min-width: 0;
+}
+
+.admin-form-grid textarea {
+  resize: vertical;
+}
+
+.admin-field-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-form-actions,
+.admin-record-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-form-actions {
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.admin-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  margin-bottom: 14px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.admin-checkbox input {
+  accent-color: var(--accent-primary);
+  width: 16px;
+  height: 16px;
+}
+
+.admin-records-section {
+  margin: 32px auto 12px;
+  max-width: 900px;
+}
+
+.admin-records-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.admin-records-heading h2 {
+  margin: 0;
+}
+
+.admin-record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-record-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+}
+
+.admin-record-row > div:first-child {
+  min-width: 0;
+}
+
+.admin-record-row strong,
+.admin-record-id {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.admin-record-id {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  margin-top: 4px;
+}
+
+.admin-muted {
+  color: var(--text-secondary);
+  padding: 12px 0;
+}
+
+.admin-success {
+  color: #86efac;
+  font-size: 0.88rem;
+  margin-top: 10px;
+}
+
+.admin-inline-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0 14px;
+}
+
+.admin-inline-form > .btn {
+  margin-bottom: 14px;
+}
+
+@media (max-width: 680px) {
+  .admin-form-grid,
+  .admin-inline-form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-field-wide {
+    grid-column: auto;
+  }
+
+  .admin-record-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-record-actions {
+    width: 100%;
+  }
+
+  .admin-record-actions .btn {
+    flex: 1;
+  }
+}

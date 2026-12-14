@@ -9,6 +9,8 @@ import { ArtistaPage } from "./pages/ArtistaPage";
 import { ConteudoPage } from "./pages/ConteudoPage";
 import { AdminRoute } from "./routes/AdminRoute";
 import { UploadFaixaPage } from "./pages/UploadFaixaPage";
+import { AdminPage } from "./pages/AdminPage";
+import { AdminCrudPage } from "./pages/AdminCrudPage";
 
 function App() {
   return (
@@ -18,6 +20,8 @@ function App() {
           <Route path="/login" element={<LoginPage/>}/>
           <Route path="/" element={<PrivateRoute/>}>
             <Route path="/admin" element={<AdminRoute/>}>
+              <Route index element={<AdminPage/>} />
+              <Route path=":entity" element={<AdminCrudPage/>} />
               <Route path="/admin/upload" element={<UploadFaixaPage/>} />
               <Route path="/admin/upload/:alvo/:id" element={<UploadFaixaPage/>} />
             </Route>
