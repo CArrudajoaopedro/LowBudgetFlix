@@ -13,6 +13,7 @@ export function ConteudoPage() {
   const [temporadas, setTemporadas] = useState<[string, any[]][]>([]);
   const [temporadaAtiva, setTemporadaAtiva] = useState<string>("1");
   const [categorias, setCategorias] = useState<any[]>([]);
+  const [url_thumbnail, setUrlThumbnail] = useState<string>("");
 
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
@@ -28,10 +29,11 @@ export function ConteudoPage() {
       setErro("");
 
       try {
-        const [conteudoResp, creditosResp, categoriasResp] = await Promise.all([
+        const [conteudoResp, creditosResp, categoriasResp, thumbnailResp] = await Promise.all([
           apiFetch(`/api/conteudos/${id}`),
           apiFetch(`/api/conteudos/${id}/creditos`),
-          apiFetch(`/api/conteudos/${id}/categorias`)
+          apiFetch(`/api/conteudos/${id}/categorias`),
+          apiFetch(`/api/conteudos/${id}/faixas?tipo=thumbnail&limit=1`)
         ]);
 
         if (!conteudoResp.ok) {
@@ -61,8 +63,14 @@ export function ConteudoPage() {
 
         if (categoriasResp.ok)
         {
-            const categoriasData = await categoriasResp.json();
-            setCategorias(categoriasData.categorias);
+          const categoriasData = await categoriasResp.json();
+          setCategorias(categoriasData.categorias);
+        }
+
+        if (thumbnailResp.ok)
+        {
+          const thumbnailData = await thumbnailResp.json();
+          
         }
 
         // Se for SÉRIE, busca e agrupa os episódios por temporada
@@ -150,7 +158,7 @@ export function ConteudoPage() {
       <section className="card conteudo-hero">
         <img
           src={
-            conteudo.url_capa ||
+            url_thumbnail ||
             "https://placehold.co/300x450/181a20/a1a1aa?text=Sem+Capa"
           }
           alt={conteudo.titulo}

@@ -22,8 +22,8 @@ router.post("/api/conteudos/:id/upload/faixas/legenda", validateParamsSchema(IdS
 router.post("/api/episodios/:id/upload/faixas/legenda", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadSubtitle.single("legenda"), validateUpload(UploadLegendaBodySchema, ArquivoLegendaSchema), insertTipo("legenda"), faixasController.createFaixaUploadStorageEpisodio);
 router.post("/api/conteudos/:id/faixas/thumbnail", validateParamsSchema(IdSchema), validateBodySchema(CreateThumbnailSchema), insertTipo('thumbnail'), requireAuth, requireAdmin, faixasController.createFaixaFilme);
 router.post("/api/episodios/:id/faixas/thumbnail", validateParamsSchema(IdSchema), validateBodySchema(CreateThumbnailSchema), insertTipo('thumbnail'), requireAuth, requireAdmin, faixasController.createFaixaEpisodio);
-router.post("/api/conteudos/:id/upload/faixas/thumbnail", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadImage.single("thumbnail"), validateUpload(undefined, ArquivoImagemSchema), insertTipo("thumbnail"), faixasController.createFaixaUploadStaticFilme("imagens"));
-router.post("/api/episodios/:id/upload/faixas/thumbnail", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadImage.single("thumbnail"), validateUpload(undefined, ArquivoImagemSchema), insertTipo("thumbnail"), faixasController.createFaixaUploadStaticEpisodio("imagens"));
+router.post("/api/conteudos/:id/upload/faixas/thumbnail", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadImage.single("thumbnail"), validateUpload(undefined, ArquivoImagemSchema), insertTipo("thumbnail"), faixasController.createFaixaUploadStaticFilme("images"));
+router.post("/api/episodios/:id/upload/faixas/thumbnail", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadImage.single("thumbnail"), validateUpload(undefined, ArquivoImagemSchema), insertTipo("thumbnail"), faixasController.createFaixaUploadStaticEpisodio("images"));
 router.patch("/api/faixas/:id", validateParamsSchema(IdSchema), validateBodySchema(UpdateFaixaSchema), requireAuth, requireAdmin, faixasController.update);
-router.delete("/api/faixas/delete/:id", validateParamsSchema(IdSchema), requireAuth, requireAdmin, faixasController.remove);
+router.delete("/api/faixas/:id", validateParamsSchema(IdSchema), requireAuth, requireAdmin, faixasController.remove);
 export default router;
