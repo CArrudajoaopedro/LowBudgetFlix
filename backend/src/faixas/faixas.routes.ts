@@ -1,9 +1,10 @@
 import * as faixasController from "./faixas.controller";
 import { Router } from "express";
-import { CreateAudioSchema, CreateLegendaSchema, CreateThumbnailSchema, CreateVideoSchema, QueryFaixaSchema, UpdateFaixaSchema } from "./faixas.schema";
-import { IdSchema, validateBodySchema, validateParamsSchema, validateQuerySchema } from "../middlewares/validateSchema.middleware";
+import { ArquivoImagemSchema, ArquivoLegendaSchema, ArquivoVideoSchema, CreateAudioSchema, CreateLegendaSchema, CreateThumbnailSchema, CreateVideoSchema, QueryFaixaSchema, UpdateFaixaSchema, UploadLegendaBodySchema, UploadVideoBodySchema } from "./faixas.schema";
+import { IdSchema, validateBodySchema, validateParamsSchema, validateQuerySchema, validateUpload } from "../middlewares/validateSchema.middleware";
 import { requireAuth, requireAdmin } from "../middlewares/auth.middleware";
 import { insertTipo } from "../middlewares/faixas.middleware";
+import { uploadVideo, uploadImage, uploadSubtitle } from "../middlewares/arquivos.middleware";
 
 const router = Router();
 router.get("/api/conteudos/:id/faixas", validateParamsSchema(IdSchema), validateQuerySchema(QueryFaixaSchema), requireAuth, faixasController.getByFilme);
@@ -13,10 +14,16 @@ router.post("/api/conteudos/:id/faixas/audio", validateParamsSchema(IdSchema), v
 router.post("/api/episodios/:id/faixas/audio", validateParamsSchema(IdSchema), validateBodySchema(CreateAudioSchema), insertTipo('audio'), requireAuth, requireAdmin, faixasController.createFaixaEpisodio);
 router.post("/api/conteudos/:id/faixas/video", validateParamsSchema(IdSchema), validateBodySchema(CreateVideoSchema), insertTipo('video'), requireAuth, requireAdmin, faixasController.createFaixaFilme);
 router.post("/api/episodios/:id/faixas/video", validateParamsSchema(IdSchema), validateBodySchema(CreateVideoSchema), insertTipo('video'), requireAuth, requireAdmin, faixasController.createFaixaEpisodio);
+router.post("/api/conteudos/:id/upload/faixas/video", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadVideo.single("video"), validateUpload(UploadVideoBodySchema, ArquivoVideoSchema), insertTipo("video"), faixasController.createFaixaUploadStorageFilme);
+router.post("/api/episodios/:id/upload/faixas/video", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadVideo.single("video"), validateUpload(UploadVideoBodySchema, ArquivoVideoSchema), insertTipo("video"), faixasController.createFaixaUploadStorageEpisodio);
 router.post("/api/conteudos/:id/faixas/legenda", validateParamsSchema(IdSchema), validateBodySchema(CreateLegendaSchema), insertTipo('legenda'), requireAuth, requireAdmin, faixasController.createFaixaFilme);
 router.post("/api/episodios/:id/faixas/legenda", validateParamsSchema(IdSchema), validateBodySchema(CreateLegendaSchema), insertTipo('legenda'), requireAuth, requireAdmin, faixasController.createFaixaEpisodio);
+router.post("/api/conteudos/:id/upload/faixas/legenda", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadSubtitle.single("legenda"), validateUpload(UploadLegendaBodySchema, ArquivoLegendaSchema), insertTipo("legenda"), faixasController.createFaixaUploadStorageFilme);
+router.post("/api/episodios/:id/upload/faixas/legenda", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadSubtitle.single("legenda"), validateUpload(UploadLegendaBodySchema, ArquivoLegendaSchema), insertTipo("legenda"), faixasController.createFaixaUploadStorageEpisodio);
 router.post("/api/conteudos/:id/faixas/thumbnail", validateParamsSchema(IdSchema), validateBodySchema(CreateThumbnailSchema), insertTipo('thumbnail'), requireAuth, requireAdmin, faixasController.createFaixaFilme);
 router.post("/api/episodios/:id/faixas/thumbnail", validateParamsSchema(IdSchema), validateBodySchema(CreateThumbnailSchema), insertTipo('thumbnail'), requireAuth, requireAdmin, faixasController.createFaixaEpisodio);
+router.post("/api/conteudos/:id/upload/faixas/thumbnail", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadImage.single("thumbnail"), validateUpload(undefined, ArquivoImagemSchema), insertTipo("thumbnail"), faixasController.createFaixaUploadStaticFilme("imagens"));
+router.post("/api/episodios/:id/upload/faixas/thumbnail", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadImage.single("thumbnail"), validateUpload(undefined, ArquivoImagemSchema), insertTipo("thumbnail"), faixasController.createFaixaUploadStaticEpisodio("imagens"));
 router.patch("/api/faixas/:id", validateParamsSchema(IdSchema), validateBodySchema(UpdateFaixaSchema), requireAuth, requireAdmin, faixasController.update);
 router.delete("/api/faixas/delete/:id", validateParamsSchema(IdSchema), requireAuth, requireAdmin, faixasController.remove);
 export default router;

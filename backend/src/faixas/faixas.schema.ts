@@ -23,6 +23,41 @@ export const UpdateFaixaSchema = z.object({
     flag_original: z.boolean(),
     resolucao: zResolucaoVideo
 }).partial().strict();
+export const UploadVideoBodySchema = z.object({
+    linguagem: z.string().min(2, "Idioma obrigatório (ex: pt-BR, en-US)").default("pt-BR"),
+    resolucao: zResolucaoVideo
+});
+export const UploadLegendaBodySchema = z.object({
+    linguagem: z.string().min(2, "Idioma obrigatório (ex: pt-BR, en-US)").default("pt-BR"),
+});
+export const ArquivoVideoSchema = z.object({
+    fieldname: z.string(),
+    originalname: z.string(),
+    mimetype: z.enum(["video/mp4", "video/webm", "video/x-matroska"], {
+        error: () => ({ message: "Formato inválido. Envie MP4, WebM ou MKV." }),
+    }),
+    size: z.number(),
+    filename: z.string(),
+    path: z.string()
+});
+export const ArquivoLegendaSchema = z.object({
+    fieldname: z.string(),
+    originalname: z.string(),
+    mimetype: z.enum(["text/vtt"], {
+        error: () => ({ message: "Formato inválido. Envie VTT." }),
+    }),
+    size: z.number(),
+    filename: z.string(),
+    path: z.string()
+});
+export const ArquivoImagemSchema = z.object({
+    mimetype: z.enum(["image/jpeg", "image/png", "image/webp"], {
+    error: () => ({ message: "Envie apenas JPG, PNG ou WebP." }),
+    }),
+    size: z.number().max(5 * 1024 * 1024, "A imagem não pode ultrapassar 5 MB"),
+    filename: z.string(),
+    path: z.string()
+});
 export const BaseFaixaShortSchema = z.object({
     id: z.coerce.number().int(),
     tipo: zTipoFaixa,

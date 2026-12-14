@@ -1,6 +1,7 @@
 import { Faixa } from "./faixas.entity";
 import * as faixasService from "./faixas.service";
 import { Request, Response, NextFunction } from "express";
+import fs from "node:fs/promises";
 
 export async function getByEpisodio(req: Request, res: Response, next: NextFunction)
 {
@@ -42,6 +43,51 @@ export async function createFaixaEpisodio(req: Request, res: Response, next: Nex
     res.status(201).json(faixa);  
 }
 
+export async function createFaixaUploadStorageEpisodio(req: Request, res: Response, next: NextFunction)
+{
+    const id_episodio = res.locals.params.id;
+    const url_faixa = !req.file?.filename;
+    const dto = req.body;
+    const faixa_dto = new Faixa({...dto, url_faixa, id_episodio: id_episodio});
+    try
+    {
+        const faixa = await faixasService.create(faixa_dto);
+        res.status(201).json(faixa);
+    }
+    catch (err: any)
+    {
+        if (req.file?.path)
+        {
+            await fs.unlink(req.file.path).catch(() => {});
+        }
+        throw err;
+    }
+}
+
+export function createFaixaUploadStaticEpisodio(type: string)
+{
+    return async (req: Request, res: Response, next: NextFunction) =>
+    {
+        const id_episodio = res.locals.params.id;
+        const url_faixa = `/uploads/${type}/${!req.file?.filename}`;
+        const dto = req.body;
+        const faixa_dto = new Faixa({...dto, url_faixa, id_episodio: id_episodio});
+        try
+        {
+            const faixa = await faixasService.create(faixa_dto);
+            res.status(201).json(faixa);
+        }
+        catch (err: any)
+        {
+            if (req.file?.path)
+            {
+                await fs.unlink(req.file.path).catch(() => {});
+            }
+            throw err;
+        }
+    }
+}
+
 export async function createFaixaFilme(req: Request, res: Response, next: NextFunction)
 {
     const id_conteudo = res.locals.params.id;
@@ -49,6 +95,51 @@ export async function createFaixaFilme(req: Request, res: Response, next: NextFu
     const faixa_dto = new Faixa({...dto, id_conteudo: id_conteudo});
     const faixa = await faixasService.create(faixa_dto);
     res.status(201).json(faixa);  
+}
+
+export async function createFaixaUploadStorageFilme(req: Request, res: Response, next: NextFunction)
+{
+    const id_conteudo = res.locals.params.id;
+    const url_faixa = req.file?.filename;
+    const dto = req.body;
+    const faixa_dto = new Faixa({...dto, url_faixa, id_conteudo: id_conteudo});
+    try
+    {
+        const faixa = await faixasService.create(faixa_dto);
+        res.status(201).json(faixa);
+    }
+    catch (err: any)
+    {
+        if (req.file?.path)
+        {
+            await fs.unlink(req.file.path).catch(() => {});
+        }
+        throw err;
+    }
+}
+
+export function createFaixaUploadStaticFilme(type: string)
+{
+    return async (req: Request, res: Response, next: NextFunction) =>
+    {
+        const id_conteudo = res.locals.params.id;
+        const url_faixa = `/uploads/${type}/${!req.file?.filename}`;
+        const dto = req.body;
+        const faixa_dto = new Faixa({...dto, url_faixa, id_conteudo: id_conteudo});
+        try
+        {
+            const faixa = await faixasService.create(faixa_dto);
+            res.status(201).json(faixa);
+        }
+        catch (err: any)
+        {
+            if (req.file?.path)
+            {
+                await fs.unlink(req.file.path).catch(() => {});
+            }
+            throw err;
+        }
+    }
 }
 
 export async function remove(req: Request, res: Response, next: NextFunction)

@@ -4,5 +4,7 @@ bin/
 **/node_modules/
 backend/uploads/images/*
 !backend/uploads/images/.gitkeep
-backend/storage/videos/*
-!backend/storage/videos/.gitkeep
+backend/storage/video/*
+!backend/storage/video/.gitkeep
+backend/storage/legenda/*
+!backend/storage/legenda/.gitkeep

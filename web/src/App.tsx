@@ -7,6 +7,8 @@ import { CategoriaConteudosPage } from "./pages/CategoriaConteudosPage";
 import { ArtistasPage } from "./pages/ArtistasPage";
 import { ArtistaPage } from "./pages/ArtistaPage";
 import { ConteudoPage } from "./pages/ConteudoPage";
+import { AdminRoute } from "./routes/AdminRoute";
+import { UploadFaixaPage } from "./pages/UploadFaixaPage";
 
 function App() {
   return (
@@ -15,6 +17,10 @@ function App() {
         <Routes>
           <Route path="/login" element={<LoginPage/>}/>
           <Route path="/" element={<PrivateRoute/>}>
+            <Route path="/admin" element={<AdminRoute/>}>
+              <Route path="/admin/upload" element={<UploadFaixaPage/>} />
+              <Route path="/admin/upload/:alvo/:id" element={<UploadFaixaPage/>} />
+            </Route>
             <Route path="/" element={<HomePage/>}/>
             <Route path="/conteudo/:id" element={<ConteudoPage/>}/>
             <Route path="/categorias/:id/conteudos" element={<CategoriaConteudosPage/>}/>
