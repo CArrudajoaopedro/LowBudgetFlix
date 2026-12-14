@@ -4,9 +4,11 @@ import { apiFetch } from "../services/api";
 import { Navbar } from "../components/Navbar";
 import { Loading } from "../components/Loading";
 import { ArtistaCard } from "../components/ArtistaCard";
+import { useAuth } from "../contexts/AuthContext";
 
 export function ConteudoPage() {
   const { id } = useParams<{ id: string }>();
+  const { isAdmin } = useAuth();
 
   const [conteudo, setConteudo] = useState<any>(null);
   const [creditosPorFuncao, setCreditosPorFuncao] = useState<[string, any[]][]>([]);
@@ -209,6 +211,11 @@ export function ConteudoPage() {
                 ▶ Assistir Filme
               </Link>
             </div>
+          )}
+          {isAdmin && (
+            <Link to={`/admin/upload/conteudos/${conteudo.id}?tipo=thumbnail`} className="btn btn-secondary">
+            + Gerenciar Mídias
+            </Link>
           )}
         </div>
       </section>
