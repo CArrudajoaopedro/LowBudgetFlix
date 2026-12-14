@@ -66,9 +66,11 @@ export const BaseFaixaShortSchema = z.object({
     resolucao: zResolucaoVideo.nullable()
 });
 export const ShortResponseFaixaFilmeSchema = BaseFaixaShortSchema.extend({
+    url_faixa: zUrlFaixa,
     id_conteudo: z.coerce.number().int()
 })
 export const ShortResponseFaixaEpisodioSchema = BaseFaixaShortSchema.extend({
+    url_faixa: zUrlFaixa,
     id_episodio: z.coerce.number().int()
 })
 export const FullResponseFaixaSchema = BaseFaixaShortSchema.extend({

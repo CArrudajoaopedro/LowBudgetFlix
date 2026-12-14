@@ -70,7 +70,7 @@ export function ConteudoPage() {
         if (thumbnailResp.ok)
         {
           const thumbnailData = await thumbnailResp.json();
-          
+          setUrlThumbnail(thumbnailData[0].url_faixa);
         }
 
         // Se for SÉRIE, busca e agrupa os episódios por temporada
