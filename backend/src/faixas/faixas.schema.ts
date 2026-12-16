@@ -79,6 +79,20 @@ export const FullResponseFaixaSchema = BaseFaixaShortSchema.extend({
     id_episodio: z.coerce.number().int().nullable()
 })
 export const QueryFaixaSchema = BaseFaixaShortSchema.extend({}).partial();
+const ByteRangeSchema = z.string().regex(/^bytes=\d+-\d*$/).transform((range, ctx) => {
+    const [, startValue, endValue] = range.match(/^bytes=(\d+)-(\d*)$/)!;
+    const start = Number(startValue);
+    const end = endValue ? Number(endValue) : null;
+    if (!Number.isSafeInteger(start) || (end !== null && (!Number.isSafeInteger(end) || end < start)))
+    {
+        ctx.addIssue({ code: "custom", message: "Intervalo de bytes inválido." });
+        return z.NEVER;
+    }
+    return { start, end };
+});
+export const PlayFaixaHeadersSchema = z.object({
+    range: ByteRangeSchema
+});
 export type CreateAudioDTO = z.infer<typeof CreateAudioSchema>;
 export type CreateVideoDTO = z.infer<typeof CreateVideoSchema>;
 export type CreateLegendaDTO = z.infer<typeof CreateLegendaSchema>;

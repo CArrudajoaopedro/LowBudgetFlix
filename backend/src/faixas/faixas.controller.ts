@@ -142,6 +142,20 @@ export function createFaixaUploadStaticFilme(type: string)
     }
 }
 
+export async function play(req: Request, res: Response, next: NextFunction)
+{
+    const id = res.locals.params.id;
+    const {start, end} = res.locals.headers.range;
+    const {fileStream, chunkSize, fileSize} = await faixasService.play(id, start, end);
+    res.writeHead(206, {
+        "Content-Range": `bytes ${start}-${start + chunkSize - 1}/${fileSize}`,
+        "Accept-Ranges": "bytes",
+        "Content-Length": chunkSize,
+        "Content-Type": "video/mp4"
+    });
+    return fileStream.pipe(res);
+}
+
 export async function remove(req: Request, res: Response, next: NextFunction)
 {
     const id_faixa = res.locals.params.id;

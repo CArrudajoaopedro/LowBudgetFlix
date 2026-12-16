@@ -1,3 +1,5 @@
+import fs from "fs";
+import path from "path";
 import { QueryFaixaDTO, ShortResponseFaixaEpisodioSchema, ShortResponseFaixaFilmeSchema, FullResponseFaixaSchema, UpdateFaixaDTO } from "./faixas.schema";
 import * as faixasRepository from "./faixas.repository";
 import * as appErrors from "../errors/AppErrors";
@@ -180,4 +182,33 @@ export async function remove(id: number)
     {
         throw new appErrors.NotFoundError("Faixa não encontrada");
     }
+}
+
+function streamFile(filePath: string, start: number, requestedEnd: number | null) {
+    if (!fs.existsSync(filePath))
+    {
+        throw new appErrors.NotFoundError("Arquivo não encontrado.");
+    }
+    const MAX_CHUNK_SIZE = 4 * 1024 * 1024; // 4 MB
+    const stat = fs.statSync(filePath);
+    const fileSize = stat.size;
+    if (start >= fileSize)
+    {
+        throw new appErrors.RangeNotSatisfiableError("Parte solicitada fora dos limites do arquivo", fileSize);
+    }
+    const end = requestedEnd ? Math.min(requestedEnd, start + MAX_CHUNK_SIZE - 1, fileSize - 1) : Math.min(start + MAX_CHUNK_SIZE - 1, fileSize - 1);
+    const chunkSize = end - start + 1;
+    return {fileStream: fs.createReadStream(filePath, { start, end }), chunkSize, fileSize};
+}
+
+export async function play(id: number, start: number, requestedEnd: number | null)
+{
+    const faixa = await faixasRepository.getById(id);
+    if (!faixa || faixa.tipo != 'video')
+    {
+        throw new appErrors.NotFoundError("Vídeo não encontrado");
+    }
+    const nomeSeguro = path.basename(faixa.url_faixa);
+    const filePath = path.resolve(process.cwd(), "storage", "video", nomeSeguro);
+    return streamFile(filePath, start, requestedEnd);
 }

@@ -74,6 +74,29 @@ export function validateQuerySchema(schema: ZodType)
     return validateFunction;
 }
 
+export function validateHeadersSchema(schema: ZodType)
+{
+    const validateFunction = async (req: Request, res: Response, next: NextFunction) => {
+        try
+        {
+            res.locals.headers = schema.parse(req.headers);
+            return next();
+        }
+        catch (error)
+        {
+            if (error instanceof ZodError)
+            {
+                return res.status(400).json({ errors: error.flatten((val) => val).fieldErrors });
+            }
+            else
+            {
+                next(error);
+            }
+        }
+    }
+    return validateFunction;
+}
+
 export function validateUpload(bodySchema: ZodType | undefined, fileSchema?: ZodType) {
     const validateFunction = async (req: Request, res: Response, next: NextFunction) => {
         try
