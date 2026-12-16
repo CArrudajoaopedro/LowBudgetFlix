@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
 import { PrivateRoute } from "./routes/PrivateRoute";
 import { HomePage } from "./pages/HomePage";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -30,6 +31,7 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage/>}/>
+          <Route path="/cadastro" element={<RegisterPage/>}/>
           <Route path="/" element={<PrivateRoute/>}>
             <Route path="/admin" element={<AdminRoute/>}>
               <Route index element={<AdminPage/>} />
