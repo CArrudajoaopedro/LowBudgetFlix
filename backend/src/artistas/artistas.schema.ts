@@ -1,5 +1,10 @@
 import * as z from "zod";
 
+const ArtistaPhotoUrlSchema = z.union([
+    z.url().max(2048),
+    z.string().regex(/^\/uploads\/images\/[^/]+$/).max(2048)
+]);
+
 export const QueryArtistaSchema = z.object({
     nome: z.string(),
     skip: z.coerce.number().int().min(0).default(0),
@@ -9,7 +14,7 @@ export const CreateArtistaSchema = z.object({
     nome: z.string().min(1).max(100),
     nascimento: z.coerce.date().max(new Date()),
     nacionalidade: z.string().min(3).max(3),
-    url_foto: z.url().max(2048).nullable()
+    url_foto: ArtistaPhotoUrlSchema.nullable().default(null)
 })
 export const UpdateArtistaSchema = CreateArtistaSchema.partial();
 export const ResponseArtistaSchema = CreateArtistaSchema.extend({

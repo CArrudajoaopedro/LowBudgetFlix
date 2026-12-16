@@ -153,18 +153,18 @@ export function validateHeadersSchema(schema: ZodType)
     return validateFunction;
 }
 
-export function validateUpload(bodySchema: ZodType | undefined, fileSchema?: ZodType) {
+export function validateUpload(bodySchema: ZodType | undefined, fileSchema?: ZodType, fileRequired = true) {
     const validateFunction = async (req: Request, res: Response, next: NextFunction) => {
         try
         {
-            if (fileSchema)
+            if (fileSchema && req.file)
             {
-                if (!req.file)
-                {
-                    return res.status(400).json({ erro: "Nenhum arquivo enviado." });
-                }
                 fileSchema.parse(req.file);
                 await converterSrtParaVtt(req.file);
+            }
+            else if (fileSchema && fileRequired)
+            {
+                return res.status(400).json({ erro: "Nenhum arquivo enviado." });
             }
             if (req.body && bodySchema)
             {

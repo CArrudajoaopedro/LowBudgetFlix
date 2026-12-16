@@ -30,6 +30,7 @@ interface SimpleEntityConfig {
   initialDraft: Draft;
   editable: boolean;
   removable?: boolean;
+  photoUpload?: boolean;
   createEndpoint?: (draft: Draft) => string;
   toPayload?: (draft: Draft) => Record<string, unknown>;
   display: (record: RecordData) => string;
@@ -71,16 +72,15 @@ const simpleEntities: Record<string, SimpleEntityConfig> = {
       { name: "nome", label: "Nome", required: true, maxLength: 100 },
       { name: "nascimento", label: "Data de nascimento", kind: "date", required: true },
       { name: "nacionalidade", label: "Nacionalidade (código de 3 letras)", required: true, min: 3, max: 3 },
-      { name: "url_foto", label: "URL da foto (opcional)" },
     ],
-    initialDraft: { nome: "", nascimento: "", nacionalidade: "", url_foto: "" },
+    initialDraft: { nome: "", nascimento: "", nacionalidade: "" },
     editable: true,
+    photoUpload: true,
     display: (record) => String(record.nome),
     toPayload: (draft) => ({
       nome: draft.nome,
       nascimento: draft.nascimento,
       nacionalidade: draft.nacionalidade,
-      url_foto: draft.url_foto || null,
     }),
   },
   categorias: {
@@ -209,6 +209,7 @@ function EntityField({
 function SimpleCrudPage({ config }: { config: SimpleEntityConfig }) {
   const [records, setRecords] = useState<RecordData[]>([]);
   const [draft, setDraft] = useState<Draft>(config.initialDraft);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [editing, setEditing] = useState<RecordData | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -245,6 +246,7 @@ function SimpleCrudPage({ config }: { config: SimpleEntityConfig }) {
   function iniciarEdicao(record: RecordData) {
     setEditing(record);
     setDraft(draftFromRecord(record, config.fields));
+    setPhotoFile(null);
     setErro("");
     setSucesso("");
   }
@@ -252,6 +254,7 @@ function SimpleCrudPage({ config }: { config: SimpleEntityConfig }) {
   function limparFormulario() {
     setEditing(null);
     setDraft(config.initialDraft);
+    setPhotoFile(null);
   }
 
   async function salvar(event: FormEvent<HTMLFormElement>) {
@@ -263,9 +266,19 @@ function SimpleCrudPage({ config }: { config: SimpleEntityConfig }) {
       const endpoint = editing
         ? `${config.endpoint.split("?")[0]}/${editing.id}`
         : config.createEndpoint?.(draft) ?? config.endpoint.split("?")[0];
+      const payload = config.toPayload?.(draft) ?? draft;
+      let body: BodyInit = JSON.stringify(payload);
+      if (config.photoUpload) {
+        const formData = new FormData();
+        Object.entries(payload).forEach(([key, value]) => {
+          if (value !== null && value !== undefined) formData.append(key, String(value));
+        });
+        if (photoFile) formData.append("foto", photoFile);
+        body = formData;
+      }
       const saved = await request(endpoint, {
         method: editing ? "PATCH" : "POST",
-        body: JSON.stringify(config.toPayload?.(draft) ?? draft),
+        body,
       });
       const savedId = saved && typeof saved === "object" ? (saved as RecordData).id : undefined;
       setSucesso(editing ? "Registro atualizado." : savedId != null ? `Registro criado com ID ${String(savedId)}.` : "Registro criado.");
@@ -305,6 +318,22 @@ function SimpleCrudPage({ config }: { config: SimpleEntityConfig }) {
               onChange={(value) => setDraft((current) => ({ ...current, [field.name]: value }))}
             />
           ))}
+          {config.photoUpload && (
+            <label className="form-group">
+              <span className="form-label">Foto do artista (JPG, PNG ou WebP, até 5 MB)</span>
+              <input
+                className="input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => setPhotoFile(event.target.files?.[0] ?? null)}
+              />
+              {photoFile ? (
+                <span className="admin-muted">Arquivo selecionado: {photoFile.name}</span>
+              ) : editing?.url_foto ? (
+                <span className="admin-muted">A foto atual será mantida se nenhum arquivo for selecionado.</span>
+              ) : null}
+            </label>
+          )}
           <div className="admin-form-actions admin-field-wide">
             <button type="submit" className="btn btn-primary" disabled={saving}>
               {saving ? "Salvando..." : editing ? "Salvar alterações" : "Criar registro"}
