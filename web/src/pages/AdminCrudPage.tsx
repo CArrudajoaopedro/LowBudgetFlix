@@ -49,7 +49,7 @@ const simpleEntities: Record<string, SimpleEntityConfig> = {
       ] },
       { name: "sinopse", label: "Sinopse", kind: "textarea", required: true, maxLength: 1000 },
       { name: "lancamento", label: "Data de lançamento", kind: "date", required: true },
-      { name: "duracao", label: "Duração em minutos (opcional)", kind: "number", min: 1 },
+      { name: "duracao", label: "Duração em segundos (opcional)", kind: "number", min: 1 },
     ],
     initialDraft: { titulo: "", tipo: "filme", sinopse: "", lancamento: "", duracao: "" },
     editable: true,
@@ -483,7 +483,7 @@ function EpisodeAdminPage() {
     { name: "titulo", label: "Título", required: true, maxLength: 200 },
     { name: "sinopse", label: "Sinopse", kind: "textarea", required: true, maxLength: 360 },
     { name: "lancamento", label: "Data de lançamento", kind: "date", required: true },
-    { name: "duracao", label: "Duração em minutos", kind: "number", required: true, min: 1 },
+    { name: "duracao", label: "Duração em segundos", kind: "number", required: true, min: 1 },
     { name: "temporada", label: "Temporada", kind: "number", required: true, min: 1 },
     { name: "numero", label: "Número do episódio", kind: "number", required: true, min: 1 },
   ];

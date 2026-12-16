@@ -176,8 +176,8 @@ export function ConteudoPage() {
             {conteudo.classificacao && (
               <span className="meta-badge">{conteudo.classificacao}</span>
             )}
-            {!ehSerie && conteudo.duracao_minutos && (
-              <span className="meta-badge">{conteudo.duracao_minutos} min</span>
+            {!ehSerie && conteudo.duracao && (
+              <span className="meta-badge">{conteudo.duracao} s</span>
             )}
           </div>
 
@@ -275,9 +275,9 @@ export function ConteudoPage() {
                       <strong style={{ fontSize: "1.02rem", color: "var(--text-primary)" }}>
                         {ep.titulo}
                       </strong>
-                      {ep.duracao_minutos && (
+                      {ep.duracao && (
                         <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                          {ep.duracao_minutos} min
+                          {ep.duracao} s
                         </span>
                       )}
                     </div>

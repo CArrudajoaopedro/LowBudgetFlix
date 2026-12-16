@@ -107,7 +107,7 @@ export function UploadFaixaPage() {
   // Metadados do FormData
   const [idioma, setIdioma] = useState("pt-BR");
   const [rotulo, setRotulo] = useState("");
-  const [duracaoMinutos, setDuracaoMinutos] = useState("");
+  const [duracaoSegundos, setduracaoSegundos] = useState("");
   const [resolucao, setResolucao] = useState<ResolucaoVideo | "">("");
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -225,8 +225,8 @@ export function UploadFaixaPage() {
       }
     }
 
-    if (configAtual.precisaDuracao && duracaoMinutos.trim()) {
-      formData.append("duracao_minutos", duracaoMinutos.trim());
+    if (configAtual.precisaDuracao && duracaoSegundos.trim()) {
+      formData.append("duracao", duracaoSegundos.trim());
     }
 
     if (tipoFaixa === "video") {
@@ -533,14 +533,14 @@ export function UploadFaixaPage() {
                   </select>
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Duração em minutos (opcional)</label>
+                  <label className="form-label">Duração em segundos (opcional)</label>
                   <input
                     type="number"
                     min="1"
                     className="input"
                     placeholder="Ex: 125"
-                    value={duracaoMinutos}
-                    onChange={(e) => setDuracaoMinutos(e.target.value)}
+                    value={duracaoSegundos}
+                    onChange={(e) => setduracaoSegundos(e.target.value)}
                     disabled={enviando}
                   />
                 </div>
