@@ -39,8 +39,13 @@ const secoes = [
   },
   {
     titulo: "Faixas e mídias",
-    descricao: "Cadastre mídias usando o ID do conteúdo ou episódio e envie arquivos.",
+    descricao: "Cadastre mídias selecionando conteúdo e episódio pelo nome e envie arquivos.",
     rota: "/admin/faixas",
+  },
+  {
+    titulo: "Upload de arquivos",
+    descricao: "Envie vídeos, áudios, legendas ou imagens para conteúdos e episódios.",
+    rota: "/admin/upload",
   },
 ];
 

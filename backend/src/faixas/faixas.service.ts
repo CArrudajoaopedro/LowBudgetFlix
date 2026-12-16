@@ -182,9 +182,15 @@ export async function remove(id: number)
     {
         throw new appErrors.NotFoundError("Faixa não encontrada");
     }
+    let filePath = deleted.url_faixa;
+    if (deleted.tipo !== 'thumbnail')
+    {
+        filePath = path.resolve(process.cwd(), "storage", deleted.tipo, filePath);
+    }
+    await fs.promises.unlink(filePath).catch(() => {});
 }
 
-function streamFile(filePath: string, start: number, requestedEnd: number | null) {
+function streamVideo(filePath: string, start: number, requestedEnd: number | null) {
     if (!fs.existsSync(filePath))
     {
         throw new appErrors.NotFoundError("Arquivo não encontrado.");
@@ -210,5 +216,17 @@ export async function play(id: number, start: number, requestedEnd: number | nul
     }
     const nomeSeguro = path.basename(faixa.url_faixa);
     const filePath = path.resolve(process.cwd(), "storage", "video", nomeSeguro);
-    return streamFile(filePath, start, requestedEnd);
+    return streamVideo(filePath, start, requestedEnd);
+}
+
+export async function track(id: number)
+{
+    const faixa = await faixasRepository.getById(id);
+    if (!faixa || faixa.tipo != 'legenda')
+    {
+        throw new appErrors.NotFoundError("Legenda não encontrada");
+    }
+    const nomeSeguro = path.basename(faixa.url_faixa);
+    const filePath = path.resolve(process.cwd(), "storage", "legenda", nomeSeguro);
+    return filePath;
 }

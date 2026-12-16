@@ -57,8 +57,11 @@ const imageStorage = multer.diskStorage({
     filename: genFilename
 })
 
+const MAX_VIDEO_SIZE = 10 * 1024 * 1024 * 1024;
+
 export const uploadVideo = multer({
     storage: videoStorage,
+    limits: { fileSize: MAX_VIDEO_SIZE },
     //fileFilter: fileFilter(["video/mp4"])
 })
 

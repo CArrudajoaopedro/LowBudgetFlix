@@ -1,4 +1,5 @@
 import {Request, Response, NextFunction} from "express"
+import { MulterError } from "multer";
 import { AppError, RangeNotSatisfiableError } from "./AppErrors";
 
 
@@ -11,6 +12,17 @@ export function errorHandler
 )
 {
     console.error("LOG INTERNO DO SERVIDOR: ", err)
+    if (err instanceof MulterError && err.code === "LIMIT_FILE_SIZE")
+    {
+        return res.status(413).json(
+            {
+                error: {
+                    code: "FILE_TOO_LARGE",
+                    message: "O arquivo excede o limite máximo de 10 GB.",
+                }
+            },
+        );
+    }
     if (err instanceof AppError)
     {
         if (err instanceof RangeNotSatisfiableError)

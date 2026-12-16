@@ -768,6 +768,14 @@ function CreditsAdminPage() {
 function MediaAdminPage() {
   const [targetType, setTargetType] = useState<"conteudos" | "episodios">("conteudos");
   const [targetId, setTargetId] = useState("");
+  const [contents, setContents] = useState<RecordData[]>([]);
+  const [contentSearch, setContentSearch] = useState("");
+  const [seriesId, setSeriesId] = useState("");
+  const [episodes, setEpisodes] = useState<RecordData[]>([]);
+  const [episodeSearch, setEpisodeSearch] = useState("");
+  const [optionsError, setOptionsError] = useState("");
+  const [loadingContents, setLoadingContents] = useState(true);
+  const [loadingEpisodes, setLoadingEpisodes] = useState(false);
   const [records, setRecords] = useState<RecordData[]>([]);
   const [type, setType] = useState("audio");
   const [draft, setDraft] = useState<Draft>({ url_faixa: "", linguagem: "pt-BR", flag_original: false, resolucao: "1080p" });
@@ -777,6 +785,45 @@ function MediaAdminPage() {
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
   const endpoint = targetId ? `/api/${targetType}/${targetId}/faixas` : "";
+  const normalizedContentSearch = contentSearch.trim().toLocaleLowerCase();
+  const filteredContents = contents.filter((content) =>
+    String(content.titulo ?? "").toLocaleLowerCase().includes(normalizedContentSearch)
+  );
+  const series = contents.filter((content) => content.tipo === "serie");
+  const filteredSeries = series.filter((serie) =>
+    String(serie.titulo ?? "").toLocaleLowerCase().includes(normalizedContentSearch)
+  );
+  const normalizedEpisodeSearch = episodeSearch.trim().toLocaleLowerCase();
+  const filteredEpisodes = episodes.filter((episode) =>
+    String(episode.titulo ?? "").toLocaleLowerCase().includes(normalizedEpisodeSearch)
+  );
+
+  useEffect(() => {
+    let ativo = true;
+    request("/api/conteudos?skip=0&limit=1000")
+      .then((data) => {
+        if (ativo) setContents(asList(data, "conteudos"));
+      })
+      .catch((error: unknown) => {
+        if (ativo) setOptionsError(error instanceof Error ? error.message : "Não foi possível carregar os conteúdos.");
+      })
+      .finally(() => { if (ativo) setLoadingContents(false); });
+    return () => { ativo = false; };
+  }, []);
+
+  useEffect(() => {
+    let ativo = true;
+    if (targetType !== "episodios" || !seriesId) return () => { ativo = false; };
+    request(`/api/episodios/serie/${seriesId}`)
+      .then((data) => {
+        if (ativo) setEpisodes(asList(data));
+      })
+      .catch((error: unknown) => {
+        if (ativo) setOptionsError(error instanceof Error ? error.message : "Não foi possível carregar os episódios.");
+      })
+      .finally(() => { if (ativo) setLoadingEpisodes(false); });
+    return () => { ativo = false; };
+  }, [seriesId, targetType]);
 
   const carregar = useCallback(async () => {
     if (!endpoint) { setRecords([]); return; }
@@ -870,15 +917,83 @@ function MediaAdminPage() {
         <div className="admin-inline-form">
           <label className="form-group">
             <span className="form-label">Tipo de destino</span>
-            <select className="input" value={targetType} onChange={(event) => { setTargetType(event.target.value as "conteudos" | "episodios"); setTargetId(""); }}>
+            <select className="input" value={targetType} onChange={(event) => {
+              setTargetType(event.target.value as "conteudos" | "episodios");
+              setTargetId("");
+              setSeriesId("");
+              setContentSearch("");
+              setEpisodeSearch("");
+              setEpisodes([]);
+              setLoadingEpisodes(false);
+              setOptionsError("");
+            }}>
               <option value="conteudos">Conteúdo</option>
               <option value="episodios">Episódio</option>
             </select>
           </label>
-          <label className="form-group">
-            <span className="form-label">ID do {targetType === "conteudos" ? "conteúdo" : "episódio"}</span>
-            <input className="input" type="number" min="1" required value={targetId} onChange={(event) => setTargetId(event.target.value)} />
-          </label>
+          {targetType === "conteudos" ? (
+            <>
+              <label className="form-group">
+                <span className="form-label">Buscar conteúdo pelo nome</span>
+                <input className="input" type="search" value={contentSearch} onChange={(event) => {
+                  setContentSearch(event.target.value);
+                  setTargetId("");
+                }} placeholder="Digite o título" />
+              </label>
+              <label className="form-group">
+                <span className="form-label">Conteúdo</span>
+                <select className="input" required value={targetId} onChange={(event) => setTargetId(event.target.value)} disabled={loadingContents}>
+                  <option value="">{loadingContents ? "Carregando conteúdos..." : "Selecione um conteúdo"}</option>
+                  {filteredContents.map((content) => <option key={String(content.id)} value={String(content.id)}>{String(content.titulo)}</option>)}
+                </select>
+              </label>
+            </>
+          ) : (
+            <>
+              <label className="form-group">
+                <span className="form-label">Buscar série pelo nome</span>
+                <input className="input" type="search" value={contentSearch} onChange={(event) => {
+                  setContentSearch(event.target.value);
+                  setSeriesId("");
+                  setTargetId("");
+                  setEpisodes([]);
+                  setLoadingEpisodes(false);
+                }} placeholder="Digite o título da série" />
+              </label>
+              <label className="form-group">
+                <span className="form-label">Série</span>
+                <select className="input" value={seriesId} onChange={(event) => {
+                  setSeriesId(event.target.value);
+                  setTargetId("");
+                  setEpisodeSearch("");
+                  setEpisodes([]);
+                  setLoadingEpisodes(Boolean(event.target.value));
+                  setOptionsError("");
+                }} disabled={loadingContents} required>
+                  <option value="">{loadingContents ? "Carregando séries..." : "Selecione uma série"}</option>
+                  {filteredSeries.map((serie) => <option key={String(serie.id)} value={String(serie.id)}>{String(serie.titulo)}</option>)}
+                </select>
+              </label>
+              <label className="form-group">
+                <span className="form-label">Buscar episódio pelo nome</span>
+                <input className="input" type="search" value={episodeSearch} onChange={(event) => {
+                  setEpisodeSearch(event.target.value);
+                  setTargetId("");
+                }} placeholder="Digite o título do episódio" disabled={!seriesId} />
+              </label>
+              <label className="form-group">
+                <span className="form-label">Episódio</span>
+                <select className="input" required value={targetId} onChange={(event) => setTargetId(event.target.value)} disabled={!seriesId || loadingEpisodes}>
+                  <option value="">{loadingEpisodes ? "Carregando episódios..." : "Selecione um episódio"}</option>
+                  {filteredEpisodes.map((episode) => (
+                    <option key={String(episode.id)} value={String(episode.id)}>
+                      {String(episode.titulo)} · T{String(episode.temporada)} E{String(episode.numero)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
           <label className="form-group">
             <span className="form-label">Tipo de faixa</span>
             <select className="input" value={type} onChange={(event) => selectType(event.target.value)} disabled={editingId !== null}>
@@ -900,12 +1015,13 @@ function MediaAdminPage() {
             {targetId && <Link className="btn btn-secondary" to={`/admin/upload/${targetType}/${targetId}?tipo=${type}`}>Enviar arquivo</Link>}
           </div>
         </form>
+        {optionsError && <p className="error-msg" role="alert">{optionsError}</p>}
         {erro && <p className="error-msg" role="alert">{erro}</p>}
         {sucesso && <p className="admin-success" role="status">{sucesso}</p>}
       </section>
       <section className="admin-records-section">
         <div className="admin-records-heading"><h2>Faixas do destino</h2><button className="btn btn-secondary" type="button" onClick={() => void carregar()} disabled={loading || !targetId}>Atualizar lista</button></div>
-        {!targetId ? <p className="admin-muted">Informe o ID de um conteúdo ou episódio para visualizar suas faixas.</p> : loading ? <p className="admin-muted">Carregando faixas...</p> : records.length === 0 ? (
+        {!targetId ? <p className="admin-muted">Selecione um conteúdo ou episódio para visualizar suas faixas.</p> : loading ? <p className="admin-muted">Carregando faixas...</p> : records.length === 0 ? (
           <p className="admin-muted">Nenhuma faixa cadastrada para este destino.</p>
         ) : (
           <div className="admin-record-list">

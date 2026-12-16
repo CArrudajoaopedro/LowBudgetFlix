@@ -46,7 +46,7 @@ export async function createFaixaEpisodio(req: Request, res: Response, next: Nex
 export async function createFaixaUploadStorageEpisodio(req: Request, res: Response, next: NextFunction)
 {
     const id_episodio = res.locals.params.id;
-    const url_faixa = !req.file?.filename;
+    const url_faixa = req.file?.filename;
     const dto = req.body;
     const faixa_dto = new Faixa({...dto, url_faixa, id_episodio: id_episodio});
     try
@@ -147,13 +147,29 @@ export async function play(req: Request, res: Response, next: NextFunction)
     const id = res.locals.params.id;
     const {start, end} = res.locals.headers.range;
     const {fileStream, chunkSize, fileSize} = await faixasService.play(id, start, end);
+    const faixa = await faixasService.getById(id);
+    const extension = faixa?.url_faixa.toLowerCase().split(".").pop();
+    const contentType =
+        extension === "webm"
+            ? "video/webm"
+            : extension === "mkv"
+                ? "video/x-matroska"
+                : "video/mp4";
     res.writeHead(206, {
         "Content-Range": `bytes ${start}-${start + chunkSize - 1}/${fileSize}`,
         "Accept-Ranges": "bytes",
         "Content-Length": chunkSize,
-        "Content-Type": "video/mp4"
+        "Content-Type": contentType
     });
     return fileStream.pipe(res);
+}
+
+export async function track(req: Request, res: Response, next: NextFunction)
+{
+    const id = res.locals.params.id;
+    const filePath = await faixasService.track(id);
+    res.setHeader("Content-Type", "text/vtt; charset=utf-8");
+    return res.sendFile(filePath);
 }
 
 export async function remove(req: Request, res: Response, next: NextFunction)

@@ -42,9 +42,11 @@ export const ArquivoVideoSchema = z.object({
 });
 export const ArquivoLegendaSchema = z.object({
     fieldname: z.string(),
-    originalname: z.string(),
-    mimetype: z.enum(["text/vtt"], {
-        error: () => ({ message: "Formato inválido. Envie VTT." }),
+    originalname: z.string().regex(/\.(vtt|srt)$/i, {
+        error: () => ({ message: "Formato inválido. Envie VTT ou SRT." }),
+    }),
+    mimetype: z.enum(["text/vtt", "application/x-subrip", "application/x-srt", "application/srt", "application/octet-stream", "text/plain", "text/x-srt", "text/x-subrip"], {
+        error: () => ({ message: "Formato inválido. Envie VTT ou SRT." }),
     }),
     size: z.number(),
     filename: z.string(),

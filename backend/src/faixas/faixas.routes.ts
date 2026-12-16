@@ -11,6 +11,7 @@ router.get("/api/conteudos/:id/faixas", validateParamsSchema(IdSchema), validate
 router.get("/api/episodios/:id/faixas", validateParamsSchema(IdSchema), validateQuerySchema(QueryFaixaSchema), requireAuth, faixasController.getByEpisodio);
 router.get("/api/faixas/:id", validateParamsSchema(IdSchema), requireAuth, requireAdmin, faixasController.getById);
 router.get("/api/faixas/:id/play", validateParamsSchema(IdSchema), validateHeadersSchema(PlayFaixaHeadersSchema), requireAuth, faixasController.play);
+router.get("/api/faixas/:id/track", validateParamsSchema(IdSchema), requireAuth, faixasController.track);
 router.post("/api/conteudos/:id/faixas/audio", validateParamsSchema(IdSchema), validateBodySchema(CreateAudioSchema), insertTipo('audio'), requireAuth, requireAdmin, faixasController.createFaixaFilme);
 router.post("/api/episodios/:id/faixas/audio", validateParamsSchema(IdSchema), validateBodySchema(CreateAudioSchema), insertTipo('audio'), requireAuth, requireAdmin, faixasController.createFaixaEpisodio);
 router.post("/api/conteudos/:id/faixas/video", validateParamsSchema(IdSchema), validateBodySchema(CreateVideoSchema), insertTipo('video'), requireAuth, requireAdmin, faixasController.createFaixaFilme);

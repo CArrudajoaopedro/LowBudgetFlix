@@ -1,10 +1,43 @@
-import { useState, type SubmitEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Navbar } from "../components/Navbar";
 import { getToken } from "../services/auth.service";
+import { apiFetch } from "../services/api";
 
 type AlvoTipo = "conteudos" | "episodios";
 type TipoFaixa = "video" | "audio" | "legenda" | "thumbnail";
+type RecordData = Record<string, unknown>;
+const RESOLUCOES_VIDEO = ["240p", "360p", "480p", "720p", "1080p", "1440p", "2160p", "4320p"] as const;
+type ResolucaoVideo = typeof RESOLUCOES_VIDEO[number];
+
+async function requestData(endpoint: string): Promise<unknown> {
+  const response = await apiFetch(endpoint);
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    data = undefined;
+  }
+  if (!response.ok) {
+    if (data && typeof data === "object") {
+      const body = data as { message?: unknown; error?: { message?: unknown } };
+      if (typeof body.error?.message === "string") throw new Error(body.error.message);
+      if (typeof body.message === "string") throw new Error(body.message);
+    }
+    throw new Error(`A solicitação falhou (HTTP ${response.status}).`);
+  }
+  return data;
+}
+
+function asList(data: unknown, key?: string): RecordData[] {
+  if (Array.isArray(data)) return data as RecordData[];
+  if (data && typeof data === "object") {
+    const body = data as Record<string, unknown>;
+    const items = key ? body[key] : body.data;
+    if (Array.isArray(items)) return items as RecordData[];
+  }
+  return [];
+}
 
 interface ConfigFaixa {
   label: string;
@@ -20,7 +53,7 @@ const CONFIG_FAIXAS: Record<TipoFaixa, ConfigFaixa> = {
     label: "Faixa de Vídeo",
     fieldName: "video",
     accept: "video/mp4,video/webm,video/x-matroska,.mp4,.mkv,.webm",
-    ajuda: "Formatos aceitos: MP4, WebM ou MKV (máx. 500 MB).",
+    ajuda: "Formatos aceitos: MP4, WebM ou MKV (máx. 10 GB).",
     precisaIdioma: true,
     precisaDuracao: true,
   },
@@ -51,7 +84,7 @@ const CONFIG_FAIXAS: Record<TipoFaixa, ConfigFaixa> = {
 };
 
 export function UploadFaixaPage() {
-  // Permite abrir via rota /admin/upload ou pré-preenchido via /admin/upload/:alvo/:id?tipo=video
+  
   const params = useParams<{ alvo?: AlvoTipo; id?: string }>();
   const [searchParams] = useSearchParams();
 
@@ -59,6 +92,14 @@ export function UploadFaixaPage() {
     params.alvo === "episodios" ? "episodios" : "conteudos"
   );
   const [entidadeId, setEntidadeId] = useState<string>(params.id || "");
+  const [conteudos, setConteudos] = useState<RecordData[]>([]);
+  const [buscaConteudo, setBuscaConteudo] = useState("");
+  const [serieId, setSerieId] = useState("");
+  const [episodios, setEpisodios] = useState<RecordData[]>([]);
+  const [buscaEpisodio, setBuscaEpisodio] = useState("");
+  const [erroOpcoes, setErroOpcoes] = useState("");
+  const [carregandoConteudos, setCarregandoConteudos] = useState(true);
+  const [carregandoEpisodios, setCarregandoEpisodios] = useState(false);
   const [tipoFaixa, setTipoFaixa] = useState<TipoFaixa>(
     (searchParams.get("tipo") as TipoFaixa) || "video"
   );
@@ -67,6 +108,7 @@ export function UploadFaixaPage() {
   const [idioma, setIdioma] = useState("pt-BR");
   const [rotulo, setRotulo] = useState("");
   const [duracaoMinutos, setDuracaoMinutos] = useState("");
+  const [resolucao, setResolucao] = useState<ResolucaoVideo | "">("");
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
@@ -75,6 +117,60 @@ export function UploadFaixaPage() {
   const [progresso, setProgresso] = useState<number>(0);
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
+
+  const termoConteudo = buscaConteudo.trim().toLocaleLowerCase();
+  const conteudosFiltrados = conteudos.filter((conteudo) =>
+    String(conteudo.titulo ?? "").toLocaleLowerCase().includes(termoConteudo)
+  );
+  const seriesFiltradas = conteudos
+    .filter((conteudo) => conteudo.tipo === "serie")
+    .filter((serie) => String(serie.titulo ?? "").toLocaleLowerCase().includes(termoConteudo));
+  const termoEpisodio = buscaEpisodio.trim().toLocaleLowerCase();
+  const episodiosFiltrados = episodios.filter((episodio) =>
+    String(episodio.titulo ?? "").toLocaleLowerCase().includes(termoEpisodio)
+  );
+
+  useEffect(() => {
+    let ativo = true;
+    requestData("/api/conteudos?skip=0&limit=1000")
+      .then((data) => {
+        if (ativo) setConteudos(asList(data, "conteudos"));
+      })
+      .catch((error: unknown) => {
+        if (ativo) setErroOpcoes(error instanceof Error ? error.message : "Não foi possível carregar os conteúdos.");
+      })
+      .finally(() => { if (ativo) setCarregandoConteudos(false); });
+    return () => { ativo = false; };
+  }, []);
+
+  useEffect(() => {
+    let ativo = true;
+    if (params.alvo !== "episodios" || !params.id) return () => { ativo = false; };
+    requestData(`/api/episodios/${params.id}`)
+      .then((data) => {
+        if (!ativo || !data || typeof data !== "object") return;
+        const contentId = Number((data as RecordData).id_conteudo);
+        if (Number.isFinite(contentId) && contentId > 0) setSerieId(String(contentId));
+      })
+      .catch((error: unknown) => {
+        if (ativo) setErroOpcoes(error instanceof Error ? error.message : "Não foi possível carregar o episódio selecionado.");
+      });
+    return () => { ativo = false; };
+  }, [params.alvo, params.id]);
+
+  useEffect(() => {
+    let ativo = true;
+    if (alvo !== "episodios" || !serieId) return () => { ativo = false; };
+    requestData(`/api/episodios/serie/${serieId}`)
+      .then((data) => {
+        if (ativo) setEpisodios(asList(data));
+      })
+      .catch((error: unknown) => {
+        if (ativo) setErroOpcoes(error instanceof Error ? error.message : "Não foi possível carregar os episódios.");
+      })
+      .finally(() => { if (ativo) setCarregandoEpisodios(false); });
+    return () => { ativo = false; };
+  }, [alvo, serieId]);
 
   const configAtual = CONFIG_FAIXAS[tipoFaixa];
   const endpointPreview = `/api/${alvo}/${entidadeId || ":id"}/upload/faixas/${tipoFaixa}`;
@@ -114,6 +210,11 @@ export function UploadFaixaPage() {
       return;
     }
 
+    if (tipoFaixa === "video" && !resolucao) {
+      setErro("Selecione a resolução do vídeo.");
+      return;
+    }
+
     // Monta o FormData com campos de texto ANTES do arquivo (boa prática para o Multer)
     const formData = new FormData();
 
@@ -126,6 +227,10 @@ export function UploadFaixaPage() {
 
     if (configAtual.precisaDuracao && duracaoMinutos.trim()) {
       formData.append("duracao_minutos", duracaoMinutos.trim());
+    }
+
+    if (tipoFaixa === "video") {
+      formData.append("resolucao", resolucao);
     }
 
     formData.append(configAtual.fieldName, arquivo);
@@ -148,28 +253,35 @@ export function UploadFaixaPage() {
 
     xhr.onload = () => {
       setEnviando(false);
-      let respostaJson: any = {};
+      let respostaJson: unknown = {};
       try {
         respostaJson = JSON.parse(xhr.responseText);
       } catch {
         // Caso a resposta não seja JSON
       }
+      const resposta = respostaJson && typeof respostaJson === "object"
+        ? respostaJson as RecordData
+        : {};
 
       if (xhr.status >= 200 && xhr.status < 300) {
         setSucesso(
-          respostaJson.mensagem ||
+          (typeof resposta.mensagem === "string" ? resposta.mensagem : "") ||
             `${configAtual.label} enviada com sucesso para ${alvo} #${entidadeId}!`
         );
         handleSelecionarArquivo(null);
         setProgresso(100);
       } else {
-        const detalheZod = Array.isArray(respostaJson.detalhes)
-          ? respostaJson.detalhes.map((d: any) => `${d.campo}: ${d.mensagem}`).join(" | ")
+        const detalheZod = Array.isArray(resposta.detalhes)
+          ? resposta.detalhes.map((detail) => {
+            if (!detail || typeof detail !== "object") return "";
+            const detalhe = detail as RecordData;
+            return `${String(detalhe.campo ?? "")}: ${String(detalhe.mensagem ?? "")}`;
+          }).filter(Boolean).join(" | ")
           : "";
         setErro(
           detalheZod ||
-            respostaJson.erro ||
-            respostaJson.message ||
+            (typeof resposta.erro === "string" ? resposta.erro : "") ||
+            (typeof resposta.message === "string" ? resposta.message : "") ||
             `Falha no upload (HTTP ${xhr.status}).`
         );
       }
@@ -184,7 +296,7 @@ export function UploadFaixaPage() {
     if (token) {
       xhr.setRequestHeader("Authorization", `Bearer ${token}`);
     }
-    // Importante: NÃO definir Content-Type manualmente no FormData
+    
     xhr.send(formData);
   };
 
@@ -213,7 +325,16 @@ export function UploadFaixaPage() {
             <select
               className="input"
               value={alvo}
-              onChange={(e) => setAlvo(e.target.value as AlvoTipo)}
+              onChange={(e) => {
+                setAlvo(e.target.value as AlvoTipo);
+                setEntidadeId("");
+                setSerieId("");
+                setBuscaConteudo("");
+                setBuscaEpisodio("");
+                setEpisodios([]);
+                setCarregandoEpisodios(false);
+                setErroOpcoes("");
+              }}
               disabled={enviando}
             >
               <option value="conteudos">Conteúdo (Filme / Série)</option>
@@ -221,27 +342,118 @@ export function UploadFaixaPage() {
             </select>
           </div>
 
-          <div className="form-group">
-            <label className="form-label">
-              ID do {alvo === "conteudos" ? "Conteúdo" : "Episódio"}
-            </label>
-            <input
-              type="number"
-              min="1"
-              className="input"
-              placeholder="Ex: 1"
-              value={entidadeId}
-              onChange={(e) => setEntidadeId(e.target.value)}
-              disabled={enviando}
-              required
-            />
-            <span style={{ color: "var(--text-muted)", fontSize: "0.8rem" }}>
-              Consulte os IDs cadastrados na página de{" "}
-              <Link to={alvo === "conteudos" ? "/admin/conteudos" : "/admin/episodios"} style={{ color: "var(--text-primary)", textDecoration: "underline" }}>
-                {alvo === "conteudos" ? "conteúdos" : "episódios"}
-              </Link>.
-            </span>
-          </div>
+          {alvo === "conteudos" ? (
+            <>
+              <div className="form-group">
+                <label className="form-label" htmlFor="busca-conteudo-upload">Buscar conteúdo pelo nome</label>
+                <input
+                  id="busca-conteudo-upload"
+                  type="search"
+                  className="input"
+                  placeholder="Digite o título"
+                  value={buscaConteudo}
+                  onChange={(e) => {
+                    setBuscaConteudo(e.target.value);
+                    setEntidadeId("");
+                  }}
+                  disabled={enviando}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="conteudo-upload">Conteúdo</label>
+                <select
+                  id="conteudo-upload"
+                  className="input"
+                  value={entidadeId}
+                  onChange={(e) => setEntidadeId(e.target.value)}
+                  disabled={enviando || carregandoConteudos}
+                  required
+                >
+                  <option value="">{carregandoConteudos ? "Carregando conteúdos..." : "Selecione um conteúdo"}</option>
+                  {conteudosFiltrados.map((conteudo) => (
+                    <option key={String(conteudo.id)} value={String(conteudo.id)}>{String(conteudo.titulo)}</option>
+                  ))}
+                </select>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="form-group">
+                <label className="form-label" htmlFor="busca-serie-upload">Buscar série pelo nome</label>
+                <input
+                  id="busca-serie-upload"
+                  type="search"
+                  className="input"
+                  placeholder="Digite o título da série"
+                  value={buscaConteudo}
+                  onChange={(e) => {
+                    setBuscaConteudo(e.target.value);
+                    setSerieId("");
+                    setEntidadeId("");
+                    setEpisodios([]);
+                    setCarregandoEpisodios(false);
+                  }}
+                  disabled={enviando}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="serie-upload">Série</label>
+                <select
+                  id="serie-upload"
+                  className="input"
+                  value={serieId}
+                  onChange={(e) => {
+                    setSerieId(e.target.value);
+                    setEntidadeId("");
+                    setBuscaEpisodio("");
+                    setEpisodios([]);
+                    setCarregandoEpisodios(Boolean(e.target.value));
+                    setErroOpcoes("");
+                  }}
+                  disabled={enviando || carregandoConteudos}
+                  required
+                >
+                  <option value="">{carregandoConteudos ? "Carregando séries..." : "Selecione uma série"}</option>
+                  {seriesFiltradas.map((serie) => (
+                    <option key={String(serie.id)} value={String(serie.id)}>{String(serie.titulo)}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="busca-episodio-upload">Buscar episódio pelo nome</label>
+                <input
+                  id="busca-episodio-upload"
+                  type="search"
+                  className="input"
+                  placeholder="Digite o título do episódio"
+                  value={buscaEpisodio}
+                  onChange={(e) => {
+                    setBuscaEpisodio(e.target.value);
+                    setEntidadeId("");
+                  }}
+                  disabled={enviando || !serieId}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="episodio-upload">Episódio</label>
+                <select
+                  id="episodio-upload"
+                  className="input"
+                  value={entidadeId}
+                  onChange={(e) => setEntidadeId(e.target.value)}
+                  disabled={enviando || !serieId || carregandoEpisodios}
+                  required
+                >
+                  <option value="">{carregandoEpisodios ? "Carregando episódios..." : "Selecione um episódio"}</option>
+                  {episodiosFiltrados.map((episodio) => (
+                    <option key={String(episodio.id)} value={String(episodio.id)}>
+                      {String(episodio.titulo)} · T{String(episodio.temporada)} E{String(episodio.numero)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Seletor visual do Tipo de Faixa */}
@@ -303,18 +515,36 @@ export function UploadFaixaPage() {
             )}
 
             {configAtual.precisaDuracao && (
-              <div className="form-group">
-                <label className="form-label">Duração em minutos (opcional)</label>
-                <input
-                  type="number"
-                  min="1"
-                  className="input"
-                  placeholder="Ex: 125"
-                  value={duracaoMinutos}
-                  onChange={(e) => setDuracaoMinutos(e.target.value)}
-                  disabled={enviando}
-                />
-              </div>
+              <>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="resolucao-video">Resolução do vídeo</label>
+                  <select
+                    id="resolucao-video"
+                    className="input"
+                    value={resolucao}
+                    onChange={(e) => setResolucao(RESOLUCOES_VIDEO.find((opcao) => opcao === e.target.value) ?? "")}
+                    disabled={enviando}
+                    required
+                  >
+                    <option value="">Selecione a resolução</option>
+                    {RESOLUCOES_VIDEO.map((opcao) => (
+                      <option key={opcao} value={opcao}>{opcao}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Duração em minutos (opcional)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    className="input"
+                    placeholder="Ex: 125"
+                    value={duracaoMinutos}
+                    onChange={(e) => setDuracaoMinutos(e.target.value)}
+                    disabled={enviando}
+                  />
+                </div>
+              </>
             )}
           </div>
         )}
@@ -384,7 +614,8 @@ export function UploadFaixaPage() {
           </div>
         )}
 
-        {erro && <p className="error-msg">{erro}</p>}
+        {erroOpcoes && <p className="error-msg" role="alert">{erroOpcoes}</p>}
+        {erro && <p className="error-msg" role="alert">{erro}</p>}
 
         {sucesso && (
           <p
