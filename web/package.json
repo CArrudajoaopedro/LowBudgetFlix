@@ -12,7 +12,8 @@
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "shaka-player": "^5.3.8"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

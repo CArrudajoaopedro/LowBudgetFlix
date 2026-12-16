@@ -1,5 +1,5 @@
 import {Request, Response, NextFunction} from "express"
-import { AppError } from "./AppErrors";
+import { AppError, RangeNotSatisfiableError } from "./AppErrors";
 
 
 export function errorHandler
@@ -13,6 +13,10 @@ export function errorHandler
     console.error("LOG INTERNO DO SERVIDOR: ", err)
     if (err instanceof AppError)
     {
+        if (err instanceof RangeNotSatisfiableError)
+        {
+            res.writeHead(416, { "Content-Range": `bytes */${err.rangeLimit}` });
+        }
         return res.status(err.statusCode).json(
             {
                 error: {
