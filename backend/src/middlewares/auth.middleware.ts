@@ -6,11 +6,18 @@ import * as authService from "../auth/auth.service";
 export async function requireAuth(req: Request, res: Response, next: NextFunction)
 {
     const authHeader = req.headers.authorization;
-    if (!authHeader)
+    const queryToken = typeof req.query.token === "string" ? req.query.token : null;
+    if (!authHeader && !queryToken)
     {
         throw new UnauthorizedError("Não autenticado.");
     }
-    const [, token] = authHeader.split(" ");
+    const token = authHeader?.startsWith("Bearer ")
+        ? authHeader.slice("Bearer ".length)
+        : queryToken;
+    if (!token)
+    {
+        throw new UnauthorizedError("Não autenticado.");
+    }
     req.user = authService.authenticate(token);
     return next()
 }

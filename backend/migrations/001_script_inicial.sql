@@ -70,8 +70,8 @@ CREATE TABLE IF NOT EXISTS public.faixas
     flag_original boolean DEFAULT False,
     criado_em timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT pk_id_faixa PRIMARY KEY (id),
-    CONSTRAINT faixa_unica_resolucao_conteudo UNIQUE(id_conteudo, resolucao),
-    CONSTRAINT faixa_unica_resolucao_episodio UNIQUE(id_episodio, resolucao),
+    CONSTRAINT faixa_unica_resolucao_conteudo UNIQUE(id_conteudo, resolucao, linguagem),
+    CONSTRAINT faixa_unica_resolucao_episodio UNIQUE(id_episodio, resolucao, linguagem),
     CONSTRAINT faixa_unica_linguagem_tipo_conteudo UNIQUE(id_conteudo, tipo, linguagem),
     CONSTRAINT faixa_unica_linguagem_tipo_episodio UNIQUE(id_episodio, tipo, linguagem),
     CONSTRAINT faixa_referencia_unica CHECK (
@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS public.faixas
     ),
     CONSTRAINT faixa_linguagem CHECK (
         ((tipo = 'legenda' OR tipo = 'audio') AND linguagem IS NOT NULL)
-        OR (tipo != 'legenda' AND tipo != 'audio' AND linguagem IS NULL)
+        OR (tipo != 'legenda' AND tipo != 'audio')
     )
 );
 

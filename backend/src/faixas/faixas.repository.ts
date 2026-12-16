@@ -274,8 +274,8 @@ export async function update(id: number, fields: any, db: Pool | PoolClient = po
 
 export async function remove(id: number, db: Pool | PoolClient = pool)
 {
-    const query = "DELETE FROM faixas WHERE id = $1 RETURNING id";
+    const query = "DELETE FROM faixas WHERE id = $1 RETURNING *";
     const values = [id];
     const deleted = await db.query(query, values);
-    return deleted.rowCount;
+    return new Faixa(deleted.rows[0]);
 }

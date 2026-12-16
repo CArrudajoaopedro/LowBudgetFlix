@@ -4,15 +4,18 @@ import { apiFetch } from "../services/api";
 import { Navbar } from "../components/Navbar";
 import { Loading } from "../components/Loading";
 import { ArtistaCard } from "../components/ArtistaCard";
+import { useAuth } from "../contexts/AuthContext";
 
 export function ConteudoPage() {
   const { id } = useParams<{ id: string }>();
+  const { isAdmin } = useAuth();
 
   const [conteudo, setConteudo] = useState<any>(null);
   const [creditosPorFuncao, setCreditosPorFuncao] = useState<[string, any[]][]>([]);
   const [temporadas, setTemporadas] = useState<[string, any[]][]>([]);
   const [temporadaAtiva, setTemporadaAtiva] = useState<string>("1");
   const [categorias, setCategorias] = useState<any[]>([]);
+  const [url_thumbnail, setUrlThumbnail] = useState<string>("");
 
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
@@ -28,10 +31,11 @@ export function ConteudoPage() {
       setErro("");
 
       try {
-        const [conteudoResp, creditosResp, categoriasResp] = await Promise.all([
+        const [conteudoResp, creditosResp, categoriasResp, thumbnailResp] = await Promise.all([
           apiFetch(`/api/conteudos/${id}`),
           apiFetch(`/api/conteudos/${id}/creditos`),
-          apiFetch(`/api/conteudos/${id}/categorias`)
+          apiFetch(`/api/conteudos/${id}/categorias`),
+          apiFetch(`/api/conteudos/${id}/faixas?tipo=thumbnail&limit=1`)
         ]);
 
         if (!conteudoResp.ok) {
@@ -61,8 +65,14 @@ export function ConteudoPage() {
 
         if (categoriasResp.ok)
         {
-            const categoriasData = await categoriasResp.json();
-            setCategorias(categoriasData.categorias);
+          const categoriasData = await categoriasResp.json();
+          setCategorias(categoriasData.categorias);
+        }
+
+        if (thumbnailResp.ok)
+        {
+          const thumbnailData = await thumbnailResp.json();
+          setUrlThumbnail(thumbnailData[0]?.url_faixa ?? "");
         }
 
         // Se for SÉRIE, busca e agrupa os episódios por temporada
@@ -150,7 +160,7 @@ export function ConteudoPage() {
       <section className="card conteudo-hero">
         <img
           src={
-            conteudo.url_capa ||
+            url_thumbnail ||
             "https://placehold.co/300x450/181a20/a1a1aa?text=Sem+Capa"
           }
           alt={conteudo.titulo}
@@ -166,8 +176,8 @@ export function ConteudoPage() {
             {conteudo.classificacao && (
               <span className="meta-badge">{conteudo.classificacao}</span>
             )}
-            {!ehSerie && conteudo.duracao_minutos && (
-              <span className="meta-badge">{conteudo.duracao_minutos} min</span>
+            {!ehSerie && conteudo.duracao && (
+              <span className="meta-badge">{conteudo.duracao} s</span>
             )}
           </div>
 
@@ -201,6 +211,11 @@ export function ConteudoPage() {
                 ▶ Assistir Filme
               </Link>
             </div>
+          )}
+          {isAdmin && (
+            <Link to={`/admin/upload/conteudos/${conteudo.id}?tipo=thumbnail`} className="btn btn-secondary">
+            + Gerenciar Mídias
+            </Link>
           )}
         </div>
       </section>
@@ -260,9 +275,9 @@ export function ConteudoPage() {
                       <strong style={{ fontSize: "1.02rem", color: "var(--text-primary)" }}>
                         {ep.titulo}
                       </strong>
-                      {ep.duracao_minutos && (
+                      {ep.duracao && (
                         <span style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                          {ep.duracao_minutos} min
+                          {ep.duracao} s
                         </span>
                       )}
                     </div>

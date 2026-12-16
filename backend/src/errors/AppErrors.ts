@@ -46,6 +46,15 @@ export class ConflictError extends AppError
         super(message, 409, "CONFLICT");
     }
 }
+export class RangeNotSatisfiableError extends AppError
+{
+    public readonly rangeLimit: number;
+    constructor(message: string, limit: number)
+    {
+        super(message, 416, "RANGE_NOT_SATISFIABLE");
+        this.rangeLimit = limit;
+    }
+}
 export class UnprocessableEntityError extends AppError
 {
     constructor(message: string)

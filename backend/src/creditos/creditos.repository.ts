@@ -40,7 +40,7 @@ export async function upsert(obj: Credito, db: Pool | PoolClient = pool)
 
 export async function getByConteudo(id_conteudo: number)
 {
-    const query = `SELECT ar.*, cr.papel
+    const query = `SELECT cr.id AS id_credito, ar.*, cr.papel
     FROM creditos AS cr JOIN artistas AS ar
     ON cr.id_artista = ar.id
     WHERE cr.id_conteudo = $1;`;
@@ -51,7 +51,16 @@ export async function getByConteudo(id_conteudo: number)
 
 export async function getByArtista(id_artista: number)
 {
-    const query = `SELECT con.*, cr.papel
+    const query = `SELECT con.*,
+        (
+            SELECT faixa.url_faixa
+            FROM faixas AS faixa
+            WHERE faixa.id_conteudo = con.id
+                AND faixa.tipo = 'thumbnail'
+            ORDER BY faixa.id
+            LIMIT 1
+        ) AS url_thumbnail,
+        cr.papel
     FROM creditos AS cr JOIN conteudos AS con
     ON cr.id_conteudo = con.id
     WHERE cr.id_artista = $1;`;

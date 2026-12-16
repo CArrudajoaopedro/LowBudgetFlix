@@ -8,5 +8,6 @@ const router = Router();
 router.get("/api/conteudos/:id/creditos", validateParamsSchema(IdSchema), requireAuth, creditosController.getByConteudo);
 router.get("/api/artistas/:id/creditos", validateParamsSchema(IdSchema), requireAuth, creditosController.getByArtista);
 router.put("/api/conteudos/:id/creditos", validateParamsSchema(IdSchema), validateBodySchema(CreateCreditoSchema), requireAuth, requireAdmin, creditosController.upsert);
-router.delete("/api/conteudos/:id/creditos", validateParamsSchema(IdSchema), requireAuth, creditosController.remove);
+router.delete("/api/conteudos/:id/creditos", validateParamsSchema(IdSchema), requireAuth, requireAdmin, creditosController.remove);
+router.delete("/api/creditos/:id", validateParamsSchema(IdSchema), requireAuth, requireAdmin, creditosController.remove);
 export default router;

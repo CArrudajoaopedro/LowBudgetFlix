@@ -23,6 +23,43 @@ export const UpdateFaixaSchema = z.object({
     flag_original: z.boolean(),
     resolucao: zResolucaoVideo
 }).partial().strict();
+export const UploadVideoBodySchema = z.object({
+    linguagem: z.string().min(2, "Idioma obrigatório (ex: pt-BR, en-US)").default("pt-BR"),
+    resolucao: zResolucaoVideo
+});
+export const UploadLegendaBodySchema = z.object({
+    linguagem: z.string().min(2, "Idioma obrigatório (ex: pt-BR, en-US)").default("pt-BR"),
+});
+export const ArquivoVideoSchema = z.object({
+    fieldname: z.string(),
+    originalname: z.string(),
+    mimetype: z.enum(["video/mp4", "video/webm", "video/x-matroska"], {
+        error: () => ({ message: "Formato inválido. Envie MP4, WebM ou MKV." }),
+    }),
+    size: z.number(),
+    filename: z.string(),
+    path: z.string()
+});
+export const ArquivoLegendaSchema = z.object({
+    fieldname: z.string(),
+    originalname: z.string().regex(/\.(vtt|srt)$/i, {
+        error: () => ({ message: "Formato inválido. Envie VTT ou SRT." }),
+    }),
+    mimetype: z.enum(["text/vtt", "application/x-subrip", "application/x-srt", "application/srt", "application/octet-stream", "text/plain", "text/x-srt", "text/x-subrip"], {
+        error: () => ({ message: "Formato inválido. Envie VTT ou SRT." }),
+    }),
+    size: z.number(),
+    filename: z.string(),
+    path: z.string()
+});
+export const ArquivoImagemSchema = z.object({
+    mimetype: z.enum(["image/jpeg", "image/png", "image/webp"], {
+    error: () => ({ message: "Envie apenas JPG, PNG ou WebP." }),
+    }),
+    size: z.number().max(5 * 1024 * 1024, "A imagem não pode ultrapassar 5 MB"),
+    filename: z.string(),
+    path: z.string()
+});
 export const BaseFaixaShortSchema = z.object({
     id: z.coerce.number().int(),
     tipo: zTipoFaixa,
@@ -31,9 +68,11 @@ export const BaseFaixaShortSchema = z.object({
     resolucao: zResolucaoVideo.nullable()
 });
 export const ShortResponseFaixaFilmeSchema = BaseFaixaShortSchema.extend({
+    url_faixa: zUrlFaixa,
     id_conteudo: z.coerce.number().int()
 })
 export const ShortResponseFaixaEpisodioSchema = BaseFaixaShortSchema.extend({
+    url_faixa: zUrlFaixa,
     id_episodio: z.coerce.number().int()
 })
 export const FullResponseFaixaSchema = BaseFaixaShortSchema.extend({
@@ -42,6 +81,20 @@ export const FullResponseFaixaSchema = BaseFaixaShortSchema.extend({
     id_episodio: z.coerce.number().int().nullable()
 })
 export const QueryFaixaSchema = BaseFaixaShortSchema.extend({}).partial();
+const ByteRangeSchema = z.string().regex(/^bytes=\d+-\d*$/).transform((range, ctx) => {
+    const [, startValue, endValue] = range.match(/^bytes=(\d+)-(\d*)$/)!;
+    const start = Number(startValue);
+    const end = endValue ? Number(endValue) : null;
+    if (!Number.isSafeInteger(start) || (end !== null && (!Number.isSafeInteger(end) || end < start)))
+    {
+        ctx.addIssue({ code: "custom", message: "Intervalo de bytes inválido." });
+        return z.NEVER;
+    }
+    return { start, end };
+});
+export const PlayFaixaHeadersSchema = z.object({
+    range: ByteRangeSchema
+});
 export type CreateAudioDTO = z.infer<typeof CreateAudioSchema>;
 export type CreateVideoDTO = z.infer<typeof CreateVideoSchema>;
 export type CreateLegendaDTO = z.infer<typeof CreateLegendaSchema>;

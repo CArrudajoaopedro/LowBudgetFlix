@@ -57,6 +57,20 @@ export function AuthProvider({children}: {children: ReactNode})
         const userData = await userResponse.json();
         setUsuario(userData);
     }
+    const register = async (nome: string, email: string, senha: string) => {
+        const response = await apiFetch(
+            "/api/usuarios/comum",
+            {
+                method: "POST",
+                body: JSON.stringify({nome, email, senha})
+            }
+        );
+        const data = await response.json();
+        if (!response.ok)
+        {
+            throw Error(data.error?.message || "Não foi possível criar a conta.");
+        }
+    }
     const logout = async () => {
         removeToken();
         setUsuario(null);
@@ -68,6 +82,7 @@ export function AuthProvider({children}: {children: ReactNode})
                 isAuthenticated: !!usuario,
                 isAdmin: !!usuario?.flag_administrador,
                 login,
+                register,
                 logout
             }
         }
