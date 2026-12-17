@@ -1,6 +1,6 @@
 import * as z from "zod";
 const zResolucaoVideo = z.enum(['240p', '360p', '480p', '720p', '1080p', '1440p', '2160p', '4320p']);
-const zTipoFaixa = z.enum(['audio', 'legenda', 'thumbnail', 'video']);
+const zTipoFaixa = z.enum(['legenda', 'thumbnail', 'video']);
 const zUrlFaixa = z.string().min(1).max(2048);
 const zLinguagem = z.string().min(1).max(35);
 const CreateFaixaSchema = z.object({
@@ -9,13 +9,11 @@ const CreateFaixaSchema = z.object({
 const CreateFaixaSchemaLinguagem = CreateFaixaSchema.extend({
     linguagem: zLinguagem
 });
-export const CreateAudioSchema = CreateFaixaSchemaLinguagem.extend({
+export const CreateLegendaSchema = CreateFaixaSchemaLinguagem;
+export const CreateVideoSchema = CreateFaixaSchemaLinguagem.extend({
+    resolucao: zResolucaoVideo,
     flag_original: z.boolean()
 });
-export const CreateLegendaSchema = CreateFaixaSchemaLinguagem;
-export const CreateVideoSchema = CreateFaixaSchema.extend({
-    resolucao: zResolucaoVideo
-})
 export const CreateThumbnailSchema = CreateFaixaSchema;
 export const UpdateFaixaSchema = z.object({
     url_faixa: zUrlFaixa,
@@ -25,7 +23,8 @@ export const UpdateFaixaSchema = z.object({
 }).partial().strict();
 export const UploadVideoBodySchema = z.object({
     linguagem: z.string().min(2, "Idioma obrigatório (ex: pt-BR, en-US)").default("pt-BR"),
-    resolucao: zResolucaoVideo
+    resolucao: zResolucaoVideo,
+    flag_original: z.enum(["true", "false"]).transform((value) => value === "true")
 });
 export const UploadLegendaBodySchema = z.object({
     linguagem: z.string().min(2, "Idioma obrigatório (ex: pt-BR, en-US)").default("pt-BR"),
@@ -95,7 +94,6 @@ const ByteRangeSchema = z.string().regex(/^bytes=\d+-\d*$/).transform((range, ct
 export const PlayFaixaHeadersSchema = z.object({
     range: ByteRangeSchema.optional()
 });
-export type CreateAudioDTO = z.infer<typeof CreateAudioSchema>;
 export type CreateVideoDTO = z.infer<typeof CreateVideoSchema>;
 export type CreateLegendaDTO = z.infer<typeof CreateLegendaSchema>;
 export type CreateThumbnailDTO = z.infer<typeof CreateThumbnailSchema>;

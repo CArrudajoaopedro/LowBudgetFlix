@@ -90,29 +90,37 @@ async function _create(dto: Faixa, db: any)
         {
             throw new appErrors.UnprocessableEntityError("Faixas de vídeo devem ter resolução e são as únicas que podem");
         }
-        else if (err.code === 'MEDIA_ORIGINAL_AUDIO')
+        else if (err.code === 'MEDIA_ORIGINAL_VIDEO')
         {
-            throw new appErrors.UnprocessableEntityError("Faixas de audio devem ter flag_original e são as únicas que podem");
+            throw new appErrors.UnprocessableEntityError("Faixas de vídeo devem ter flag_original e são as únicas que podem");
         }
         else if (err.code === 'MEDIA_LANGUAGE')
         {
-            throw new appErrors.UnprocessableEntityError("Faixas de audio e legenda devem ter linguagem e são as únicas que podem");
+            throw new appErrors.UnprocessableEntityError("Faixas de vídeo e legenda devem ter linguagem; thumbnails não podem ter");
         }
-        else if (err.code === 'MEDIA_MULTIPLE_VIDEO_PER_MOVIE_RESOLUTION')
+        else if (err.code === 'MEDIA_MULTIPLE_VIDEO_PER_MOVIE')
         {
-            throw new appErrors.ConflictError("Só é permitido um vídeo por resuloção para um filme");
+            throw new appErrors.ConflictError("Já existe um vídeo para este filme com esta resolução e idioma");
         }
-        else if (err.code === 'MEDIA_MULTIPLE_VIDEO_PER_EPISODE_RESOLUTION')
+        else if (err.code === 'MEDIA_MULTIPLE_VIDEO_PER_EPISODE')
         {
-            throw new appErrors.ConflictError("Só é permitido um vídeo por resuloção para um episodio");
+            throw new appErrors.ConflictError("Já existe um vídeo para este episódio com esta resolução e idioma");
         }
-        else if (err.code === 'MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_MOVIE_RESOLUTION')
+        else if (err.code === 'MEDIA_MULTIPLE_SUBTITLE_PER_MOVIE')
         {
-            throw new appErrors.ConflictError("Só é permitido uma legenda e um audio para cada linguagem para um filme");
+            throw new appErrors.ConflictError("Só é permitido uma legenda por idioma para um filme");
         }
-        else if (err.code === 'MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_EPISODE_RESOLUTION')
+        else if (err.code === 'MEDIA_MULTIPLE_SUBTITLE_PER_EPISODE')
         {
-            throw new appErrors.ConflictError("Só é permitido uma legenda e um audio para cada linguagem para um episodio");
+            throw new appErrors.ConflictError("Só é permitido uma legenda por idioma para um episódio");
+        }
+        else if (err.code === 'MEDIA_MULTIPLE_THUMBNAIL_PER_MOVIE')
+        {
+            throw new appErrors.ConflictError("Só é permitido uma thumbnail para um filme");
+        }
+        else if (err.code === 'MEDIA_MULTIPLE_THUMBNAIL_PER_EPISODE')
+        {
+            throw new appErrors.ConflictError("Só é permitido uma thumbnail para um episódio");
         }
         else
         {
@@ -144,29 +152,37 @@ export async function update(id: number, dto: UpdateFaixaDTO)
         {
             throw new appErrors.UnprocessableEntityError("Faixas de vídeo devem ter resolução e são as únicas que podem");
         }
-        else if (err.code === 'MEDIA_ORIGINAL_AUDIO')
+        else if (err.code === 'MEDIA_ORIGINAL_VIDEO')
         {
-            throw new appErrors.UnprocessableEntityError("Faixas de audio devem ter flag_original e são as únicas que podem");
+            throw new appErrors.UnprocessableEntityError("Faixas de vídeo devem ter flag_original e são as únicas que podem");
         }
         else if (err.code === 'MEDIA_LANGUAGE')
         {
-            throw new appErrors.UnprocessableEntityError("Faixas de audio e legenda devem ter linguagem e são as únicas que podem");
+            throw new appErrors.UnprocessableEntityError("Faixas de vídeo e legenda devem ter linguagem; thumbnails não podem ter");
         }
-        else if (err.code === 'MEDIA_MULTIPLE_VIDEO_PER_MOVIE_RESOLUTION')
+        else if (err.code === 'MEDIA_MULTIPLE_VIDEO_PER_MOVIE')
         {
-            throw new appErrors.ConflictError("Só é permitido um vídeo por resuloção para um filme");
+            throw new appErrors.ConflictError("Já existe um vídeo para este filme com esta resolução e idioma");
         }
-        else if (err.code === 'MEDIA_MULTIPLE_VIDEO_PER_EPISODE_RESOLUTION')
+        else if (err.code === 'MEDIA_MULTIPLE_VIDEO_PER_EPISODE')
         {
-            throw new appErrors.ConflictError("Só é permitido um vídeo por resuloção para um episodio");
+            throw new appErrors.ConflictError("Já existe um vídeo para este episódio com esta resolução e idioma");
         }
-        else if (err.code === 'MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_MOVIE_RESOLUTION')
+        else if (err.code === 'MEDIA_MULTIPLE_SUBTITLE_PER_MOVIE')
         {
-            throw new appErrors.ConflictError("Só é permitido uma legenda e um audio para cada linguagem para um filme");
+            throw new appErrors.ConflictError("Só é permitido uma legenda por idioma para um filme");
         }
-        else if (err.code === 'MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_EPISODE_RESOLUTION')
+        else if (err.code === 'MEDIA_MULTIPLE_SUBTITLE_PER_EPISODE')
         {
-            throw new appErrors.ConflictError("Só é permitido uma legenda e um audio para cada linguagem para um episodio");
+            throw new appErrors.ConflictError("Só é permitido uma legenda por idioma para um episódio");
+        }
+        else if (err.code === 'MEDIA_MULTIPLE_THUMBNAIL_PER_MOVIE')
+        {
+            throw new appErrors.ConflictError("Só é permitido uma thumbnail para um filme");
+        }
+        else if (err.code === 'MEDIA_MULTIPLE_THUMBNAIL_PER_EPISODE')
+        {
+            throw new appErrors.ConflictError("Só é permitido uma thumbnail para um episódio");
         }
         else
         {

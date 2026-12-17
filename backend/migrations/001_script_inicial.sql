@@ -7,7 +7,7 @@ BEGIN
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'tipo_faixa') THEN
-        CREATE TYPE public.tipo_faixa AS ENUM ('audio', 'legenda', 'thumbnail', 'video');
+        CREATE TYPE public.tipo_faixa AS ENUM ('legenda', 'thumbnail', 'video');
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'papel_credito') THEN
@@ -70,10 +70,9 @@ CREATE TABLE IF NOT EXISTS public.faixas
     flag_original boolean DEFAULT False,
     criado_em timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT pk_id_faixa PRIMARY KEY (id),
-    CONSTRAINT faixa_unica_resolucao_conteudo UNIQUE(id_conteudo, resolucao, linguagem),
-    CONSTRAINT faixa_unica_resolucao_episodio UNIQUE(id_episodio, resolucao, linguagem),
-    CONSTRAINT faixa_unica_linguagem_tipo_conteudo UNIQUE(id_conteudo, tipo, linguagem),
-    CONSTRAINT faixa_unica_linguagem_tipo_episodio UNIQUE(id_episodio, tipo, linguagem),
+    CONSTRAINT faixa_unica_video_conteudo UNIQUE (id_conteudo, tipo, resolucao, linguagem),
+    CONSTRAINT faixa_unica_video_episodio UNIQUE (id_episodio, tipo, resolucao, linguagem),
+
     CONSTRAINT faixa_referencia_unica CHECK (
         (id_episodio IS NULL AND id_conteudo IS NOT NULL)
         OR (id_episodio IS NOT NULL AND id_conteudo IS NULL)
@@ -82,15 +81,31 @@ CREATE TABLE IF NOT EXISTS public.faixas
         (tipo = 'video' AND resolucao IS NOT NULL)
         OR (tipo != 'video' AND resolucao IS NULL)
     ),
-    CONSTRAINT faixa_original_audio CHECK (
-        (tipo = 'audio' AND flag_original IS NOT NULL)
-        OR (tipo != 'audio' AND flag_original IS NULL)
+    CONSTRAINT faixa_original_video CHECK (
+        (tipo = 'video' AND flag_original IS NOT NULL)
+        OR (tipo != 'video' AND flag_original IS NULL)
     ),
     CONSTRAINT faixa_linguagem CHECK (
-        ((tipo = 'legenda' OR tipo = 'audio') AND linguagem IS NOT NULL)
-        OR (tipo != 'legenda' AND tipo != 'audio')
+        (tipo IN ('video', 'legenda') AND linguagem IS NOT NULL)
+        OR (tipo = 'thumbnail' AND linguagem IS NULL)
     )
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS unq_legenda_conteudo
+    ON public.faixas (id_conteudo, linguagem)
+    WHERE tipo = 'legenda' AND id_conteudo IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS unq_legenda_episodio
+    ON public.faixas (id_episodio, linguagem)
+    WHERE tipo = 'legenda' AND id_episodio IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS unq_thumbnail_conteudo
+    ON public.faixas (id_conteudo)
+    WHERE tipo = 'thumbnail' AND id_conteudo IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS unq_thumbnail_episodio
+    ON public.faixas (id_episodio)
+    WHERE tipo = 'thumbnail' AND id_episodio IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.artistas
 (

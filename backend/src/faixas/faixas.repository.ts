@@ -111,14 +111,14 @@ export async function create(obj: Faixa, db: Pool | PoolClient = pool)
     {
         if (err.code === '23503' && err.constraint === 'fk_faixa_conteudo')
         {
-            const error: any = new Error("MEDIA_NON_EXISTING_EPISODE_REFERENCE");
-            error.code = 'MEDIA_NON_EXISTING_EPISODE_REFERENCE';
+            const error: any = new Error("MEDIA_NON_EXISTING_CONTENT_REFERENCE");
+            error.code = 'MEDIA_NON_EXISTING_CONTENT_REFERENCE';
             throw error;
         }
         else if (err.code === '23503' && err.constraint === 'fk_faixa_episodio')
         {
-            const error: any = new Error("MEDIA_NON_EXISTING_CONTENT_REFERENCE");
-            error.code = 'MEDIA_NON_EXISTING_CONTENT_REFERENCE';
+            const error: any = new Error("MEDIA_NON_EXISTING_EPISODE_REFERENCE");
+            error.code = 'MEDIA_NON_EXISTING_EPISODE_REFERENCE';
             throw error;
         }
         else if (err.code === '23514' && err.constraint === 'faixa_referencia_unica')
@@ -133,10 +133,10 @@ export async function create(obj: Faixa, db: Pool | PoolClient = pool)
             error.code = 'MEDIA_VIDEO_RESOLUTION';
             throw error;
         }
-        else if (err.code === '23514' && err.constraint === 'faixa_original_audio')
+        else if (err.code === '23514' && err.constraint === 'faixa_original_video')
         {
-            const error: any = new Error("MEDIA_ORIGINAL_AUDIO");
-            error.code = 'MEDIA_ORIGINAL_AUDIO';
+            const error: any = new Error("MEDIA_ORIGINAL_VIDEO");
+            error.code = 'MEDIA_ORIGINAL_VIDEO';
             throw error;
         }
         else if (err.code === '23514' && err.constraint === 'faixa_linguagem')
@@ -145,28 +145,40 @@ export async function create(obj: Faixa, db: Pool | PoolClient = pool)
             error.code = 'MEDIA_LANGUAGE';
             throw error;
         }
-        else if (err.code === '23505' && err.constraint === 'faixa_unica_resolucao_conteudo')
+        else if (err.code === '23505' && err.constraint === 'faixa_unica_video_conteudo')
         {
-            const error: any = new Error("MEDIA_MULTIPLE_VIDEO_PER_MOVIE_RESOLUTION");
-            error.code = 'MEDIA_MULTIPLE_VIDEO_PER_MOVIE_RESOLUTION';
+            const error: any = new Error("MEDIA_MULTIPLE_VIDEO_PER_MOVIE");
+            error.code = 'MEDIA_MULTIPLE_VIDEO_PER_MOVIE';
             throw error;
         }
-        else if (err.code === '23505' && err.constraint === 'faixa_unica_resolucao_episodio')
+        else if (err.code === '23505' && err.constraint === 'faixa_unica_video_episodio')
         {
-            const error: any = new Error("MEDIA_MULTIPLE_VIDEO_PER_EPISODE_RESOLUTION");
-            error.code = 'MEDIA_MULTIPLE_VIDEO_PER_EPISODE_RESOLUTION';
+            const error: any = new Error("MEDIA_MULTIPLE_VIDEO_PER_EPISODE");
+            error.code = 'MEDIA_MULTIPLE_VIDEO_PER_EPISODE';
             throw error;
         }
-        else if (err.code === '23505' && err.constraint === 'faixa_unica_linguagem_tipo_conteudo')
+        else if (err.code === '23505' && err.constraint === 'unq_legenda_conteudo')
         {
-            const error: any = new Error("MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_MOVIE_RESOLUTION");
-            error.code = 'MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_MOVIE_RESOLUTION';
+            const error: any = new Error("MEDIA_MULTIPLE_SUBTITLE_PER_MOVIE");
+            error.code = 'MEDIA_MULTIPLE_SUBTITLE_PER_MOVIE';
             throw error;
         }
-        else if (err.code === '23505' && err.constraint === 'faixa_unica_linguagem_tipo_episodio')
+        else if (err.code === '23505' && err.constraint === 'unq_legenda_episodio')
         {
-            const error: any = new Error("MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_EPISODE_RESOLUTION");
-            error.code = 'MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_EPISODE_RESOLUTION';
+            const error: any = new Error("MEDIA_MULTIPLE_SUBTITLE_PER_EPISODE");
+            error.code = 'MEDIA_MULTIPLE_SUBTITLE_PER_EPISODE';
+            throw error;
+        }
+        else if (err.code === '23505' && err.constraint === 'unq_thumbnail_conteudo')
+        {
+            const error: any = new Error("MEDIA_MULTIPLE_THUMBNAIL_PER_MOVIE");
+            error.code = 'MEDIA_MULTIPLE_THUMBNAIL_PER_MOVIE';
+            throw error;
+        }
+        else if (err.code === '23505' && err.constraint === 'unq_thumbnail_episodio')
+        {
+            const error: any = new Error("MEDIA_MULTIPLE_THUMBNAIL_PER_EPISODE");
+            error.code = 'MEDIA_MULTIPLE_THUMBNAIL_PER_EPISODE';
             throw error;
         }
         else
@@ -229,10 +241,10 @@ export async function update(id: number, fields: any, db: Pool | PoolClient = po
             error.code = 'MEDIA_VIDEO_RESOLUTION';
             throw error;
         }
-        else if (err.code === '23514' && err.constraint === 'faixa_original_audio')
+        else if (err.code === '23514' && err.constraint === 'faixa_original_video')
         {
-            const error: any = new Error("MEDIA_ORIGINAL_AUDIO");
-            error.code = 'MEDIA_ORIGINAL_AUDIO';
+            const error: any = new Error("MEDIA_ORIGINAL_VIDEO");
+            error.code = 'MEDIA_ORIGINAL_VIDEO';
             throw error;
         }
         else if (err.code === '23514' && err.constraint === 'faixa_linguagem')
@@ -241,28 +253,40 @@ export async function update(id: number, fields: any, db: Pool | PoolClient = po
             error.code = 'MEDIA_LANGUAGE';
             throw error;
         }
-        else if (err.code === '23505' && err.constraint === 'faixa_unica_resolucao_conteudo')
+        else if (err.code === '23505' && err.constraint === 'faixa_unica_video_conteudo')
         {
-            const error: any = new Error("MEDIA_MULTIPLE_VIDEO_PER_MOVIE_RESOLUTION");
-            error.code = 'MEDIA_MULTIPLE_VIDEO_PER_MOVIE_RESOLUTION';
+            const error: any = new Error("MEDIA_MULTIPLE_VIDEO_PER_MOVIE");
+            error.code = 'MEDIA_MULTIPLE_VIDEO_PER_MOVIE';
             throw error;
         }
-        else if (err.code === '23505' && err.constraint === 'faixa_unica_resolucao_episodio')
+        else if (err.code === '23505' && err.constraint === 'faixa_unica_video_episodio')
         {
-            const error: any = new Error("MEDIA_MULTIPLE_VIDEO_PER_EPISODE_RESOLUTION");
-            error.code = 'MEDIA_MULTIPLE_VIDEO_PER_EPISODE_RESOLUTION';
+            const error: any = new Error("MEDIA_MULTIPLE_VIDEO_PER_EPISODE");
+            error.code = 'MEDIA_MULTIPLE_VIDEO_PER_EPISODE';
             throw error;
         }
-        else if (err.code === '23505' && err.constraint === 'faixa_unica_linguagem_tipo_conteudo')
+        else if (err.code === '23505' && err.constraint === 'unq_legenda_conteudo')
         {
-            const error: any = new Error("MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_MOVIE_RESOLUTION");
-            error.code = 'MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_MOVIE_RESOLUTION';
+            const error: any = new Error("MEDIA_MULTIPLE_SUBTITLE_PER_MOVIE");
+            error.code = 'MEDIA_MULTIPLE_SUBTITLE_PER_MOVIE';
             throw error;
         }
-        else if (err.code === '23505' && err.constraint === 'faixa_unica_linguagem_tipo_episodio')
+        else if (err.code === '23505' && err.constraint === 'unq_legenda_episodio')
         {
-            const error: any = new Error("MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_EPISODE_RESOLUTION");
-            error.code = 'MEDIA_MULTIPLE_AUDIO_OR_SUBTITLE_PER_EPISODE_RESOLUTION';
+            const error: any = new Error("MEDIA_MULTIPLE_SUBTITLE_PER_EPISODE");
+            error.code = 'MEDIA_MULTIPLE_SUBTITLE_PER_EPISODE';
+            throw error;
+        }
+        else if (err.code === '23505' && err.constraint === 'unq_thumbnail_conteudo')
+        {
+            const error: any = new Error("MEDIA_MULTIPLE_THUMBNAIL_PER_MOVIE");
+            error.code = 'MEDIA_MULTIPLE_THUMBNAIL_PER_MOVIE';
+            throw error;
+        }
+        else if (err.code === '23505' && err.constraint === 'unq_thumbnail_episodio')
+        {
+            const error: any = new Error("MEDIA_MULTIPLE_THUMBNAIL_PER_EPISODE");
+            error.code = 'MEDIA_MULTIPLE_THUMBNAIL_PER_EPISODE';
             throw error;
         }
         else

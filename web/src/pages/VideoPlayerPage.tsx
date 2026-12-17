@@ -25,6 +25,7 @@ interface FaixaResponse {
   tipo: string;
   linguagem: string | null;
   resolucao: string | null;
+  flag_original: boolean | null;
 }
 
 interface PlaybackData {
@@ -259,7 +260,7 @@ function PlaybackPage({
                 >
                   {currentState.data.videos.map((video, index) => (
                     <option key={video.id} value={video.id}>
-                      {video.resolucao || `Vídeo ${index + 1}`}
+                      {[video.resolucao || `Vídeo ${index + 1}`, video.linguagem, video.flag_original ? "Original" : null].filter(Boolean).join(" · ")}
                     </option>
                   ))}
                 </select>

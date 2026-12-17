@@ -69,7 +69,7 @@ export function createFaixaUploadStaticEpisodio(type: string)
     return async (req: Request, res: Response, next: NextFunction) =>
     {
         const id_episodio = res.locals.params.id;
-        const url_faixa = `/uploads/${type}/${!req.file?.filename}`;
+        const url_faixa = `/uploads/${type}/${req.file!.filename}`;
         const dto = req.body;
         const faixa_dto = new Faixa({...dto, url_faixa, id_episodio: id_episodio});
         try

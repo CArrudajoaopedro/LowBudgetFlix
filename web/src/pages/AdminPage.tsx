@@ -44,7 +44,7 @@ const secoes = [
   },
   {
     titulo: "Upload de arquivos",
-    descricao: "Envie vídeos, áudios, legendas ou imagens para conteúdos e episódios.",
+    descricao: "Envie vídeos, legendas ou thumbnails para conteúdos e episódios.",
     rota: "/admin/upload",
   },
 ];

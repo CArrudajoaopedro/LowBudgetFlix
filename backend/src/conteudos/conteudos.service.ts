@@ -34,7 +34,7 @@ export async function getManifestoFilme(id_conteudo: number, id_usuario: number)
         getHistorico(id_usuario, id_conteudo),
         getFaixas(id_conteudo, null, null, null, null)
     ])
-    const faixas_dict: Record<string, Faixa[]> = {"video":  [], "audio": [], "legenda": [], "thumbnail": []};
+    const faixas_dict: Record<string, Faixa[]> = {"video":  [], "legenda": [], "thumbnail": []};
     for (let i = 0; i < faixas.length; i++)
     {
         faixas_dict[faixas[i].tipo].push(faixas[i]);

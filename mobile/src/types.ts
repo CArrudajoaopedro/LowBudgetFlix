@@ -49,6 +49,8 @@ export interface VideoTrack {
   id: number;
   tipo: string;
   resolucao: string | null;
+  linguagem: string | null;
+  flag_original: boolean | null;
 }
 
 export interface SubtitleFileTrack {

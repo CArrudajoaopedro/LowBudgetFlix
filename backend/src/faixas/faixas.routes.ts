@@ -1,6 +1,6 @@
 import * as faixasController from "./faixas.controller";
 import { Router } from "express";
-import { ArquivoImagemSchema, ArquivoLegendaSchema, ArquivoVideoSchema, CreateAudioSchema, CreateLegendaSchema, CreateThumbnailSchema, CreateVideoSchema, PlayFaixaHeadersSchema, QueryFaixaSchema, UpdateFaixaSchema, UploadLegendaBodySchema, UploadVideoBodySchema } from "./faixas.schema";
+import { ArquivoImagemSchema, ArquivoLegendaSchema, ArquivoVideoSchema, CreateLegendaSchema, CreateThumbnailSchema, CreateVideoSchema, PlayFaixaHeadersSchema, QueryFaixaSchema, UpdateFaixaSchema, UploadLegendaBodySchema, UploadVideoBodySchema } from "./faixas.schema";
 import { IdSchema, validateBodySchema, validateHeadersSchema, validateParamsSchema, validateQuerySchema, validateUpload } from "../middlewares/validateSchema.middleware";
 import { requireAuth, requireAdmin } from "../middlewares/auth.middleware";
 import { insertTipo } from "../middlewares/faixas.middleware";
@@ -12,8 +12,6 @@ router.get("/api/episodios/:id/faixas", validateParamsSchema(IdSchema), validate
 router.get("/api/faixas/:id", validateParamsSchema(IdSchema), requireAuth, requireAdmin, faixasController.getById);
 router.get("/api/faixas/:id/play", validateParamsSchema(IdSchema), validateHeadersSchema(PlayFaixaHeadersSchema), requireAuth, faixasController.play);
 router.get("/api/faixas/:id/track", validateParamsSchema(IdSchema), requireAuth, faixasController.track);
-router.post("/api/conteudos/:id/faixas/audio", validateParamsSchema(IdSchema), validateBodySchema(CreateAudioSchema), insertTipo('audio'), requireAuth, requireAdmin, faixasController.createFaixaFilme);
-router.post("/api/episodios/:id/faixas/audio", validateParamsSchema(IdSchema), validateBodySchema(CreateAudioSchema), insertTipo('audio'), requireAuth, requireAdmin, faixasController.createFaixaEpisodio);
 router.post("/api/conteudos/:id/faixas/video", validateParamsSchema(IdSchema), validateBodySchema(CreateVideoSchema), insertTipo('video'), requireAuth, requireAdmin, faixasController.createFaixaFilme);
 router.post("/api/episodios/:id/faixas/video", validateParamsSchema(IdSchema), validateBodySchema(CreateVideoSchema), insertTipo('video'), requireAuth, requireAdmin, faixasController.createFaixaEpisodio);
 router.post("/api/conteudos/:id/upload/faixas/video", validateParamsSchema(IdSchema), requireAuth, requireAdmin, uploadVideo.single("video"), validateUpload(UploadVideoBodySchema, ArquivoVideoSchema), insertTipo("video"), faixasController.createFaixaUploadStorageFilme);

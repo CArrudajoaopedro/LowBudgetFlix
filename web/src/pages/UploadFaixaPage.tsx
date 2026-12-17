@@ -5,7 +5,7 @@ import { getToken } from "../services/auth.service";
 import { apiFetch } from "../services/api";
 
 type AlvoTipo = "conteudos" | "episodios";
-type TipoFaixa = "video" | "audio" | "legenda" | "thumbnail";
+type TipoFaixa = "video" | "legenda" | "thumbnail";
 type RecordData = Record<string, unknown>;
 const RESOLUCOES_VIDEO = ["240p", "360p", "480p", "720p", "1080p", "1440p", "2160p", "4320p"] as const;
 type ResolucaoVideo = typeof RESOLUCOES_VIDEO[number];
@@ -46,6 +46,7 @@ interface ConfigFaixa {
   ajuda: string;
   precisaIdioma: boolean;
   precisaDuracao: boolean;
+  precisaOriginal: boolean;
 }
 
 const CONFIG_FAIXAS: Record<TipoFaixa, ConfigFaixa> = {
@@ -56,14 +57,7 @@ const CONFIG_FAIXAS: Record<TipoFaixa, ConfigFaixa> = {
     ajuda: "Formatos aceitos: MP4, WebM ou MKV (máx. 10 GB).",
     precisaIdioma: true,
     precisaDuracao: true,
-  },
-  audio: {
-    label: "Faixa de Áudio",
-    fieldName: "audio",
-    accept: "audio/mpeg,audio/mp4,audio/aac,audio/ogg,.mp3,.m4a,.aac,.ogg",
-    ajuda: "Formatos aceitos: MP3, AAC, M4A ou OGG.",
-    precisaIdioma: true,
-    precisaDuracao: false,
+    precisaOriginal: true,
   },
   legenda: {
     label: "Faixa de Legenda",
@@ -72,6 +66,7 @@ const CONFIG_FAIXAS: Record<TipoFaixa, ConfigFaixa> = {
     ajuda: "Formatos aceitos: WebVTT (.vtt) ou SubRip (.srt).",
     precisaIdioma: true,
     precisaDuracao: false,
+    precisaOriginal: false,
   },
   thumbnail: {
     label: "Thumbnail / Capa",
@@ -80,6 +75,7 @@ const CONFIG_FAIXAS: Record<TipoFaixa, ConfigFaixa> = {
     ajuda: "Formatos aceitos: JPG, PNG ou WebP (máx. 5 MB).",
     precisaIdioma: false,
     precisaDuracao: false,
+    precisaOriginal: false,
   },
 };
 
@@ -109,6 +105,7 @@ export function UploadFaixaPage() {
   const [rotulo, setRotulo] = useState("");
   const [duracaoSegundos, setduracaoSegundos] = useState("");
   const [resolucao, setResolucao] = useState<ResolucaoVideo | "">("");
+  const [flagOriginal, setFlagOriginal] = useState(false);
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
@@ -192,6 +189,7 @@ export function UploadFaixaPage() {
 
   const handleTrocarTipoFaixa = (novoTipo: TipoFaixa) => {
     setTipoFaixa(novoTipo);
+    setFlagOriginal(false);
     handleSelecionarArquivo(null);
   };
 
@@ -231,6 +229,7 @@ export function UploadFaixaPage() {
 
     if (tipoFaixa === "video") {
       formData.append("resolucao", resolucao);
+      formData.append("flag_original", String(flagOriginal));
     }
 
     formData.append(configAtual.fieldName, arquivo);
@@ -308,7 +307,7 @@ export function UploadFaixaPage() {
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 700 }}>Upload de Faixas e Mídia</h1>
           <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem", marginTop: "4px" }}>
-            Envie vídeos, faixas de áudio, legendas ou thumbnails para conteúdos e episódios
+            Envie vídeos, legendas ou thumbnails para conteúdos e episódios
           </p>
         </div>
 
@@ -481,7 +480,7 @@ export function UploadFaixaPage() {
         </div>
 
         {/* Campos condicionais de Metadados (Idioma, Rótulo, Duração) */}
-        {(configAtual.precisaIdioma || configAtual.precisaDuracao) && (
+        {(configAtual.precisaIdioma || configAtual.precisaDuracao || configAtual.precisaOriginal) && (
           <div className="upload-row-2col">
             {configAtual.precisaIdioma && (
               <>
@@ -545,6 +544,19 @@ export function UploadFaixaPage() {
                   />
                 </div>
               </>
+            )}
+            {configAtual.precisaOriginal && (
+              <div className="form-group">
+                <label className="form-label">
+                  <input
+                    type="checkbox"
+                    checked={flagOriginal}
+                    onChange={(event) => setFlagOriginal(event.target.checked)}
+                    disabled={enviando}
+                  />{" "}
+                  Vídeo original
+                </label>
+              </div>
             )}
           </div>
         )}

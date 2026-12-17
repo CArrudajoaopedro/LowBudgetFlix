@@ -806,7 +806,7 @@ function MediaAdminPage() {
   const [loadingContents, setLoadingContents] = useState(true);
   const [loadingEpisodes, setLoadingEpisodes] = useState(false);
   const [records, setRecords] = useState<RecordData[]>([]);
-  const [type, setType] = useState("audio");
+  const [type, setType] = useState("video");
   const [draft, setDraft] = useState<Draft>({ url_faixa: "", linguagem: "pt-BR", flag_original: false, resolucao: "1080p" });
   const [editingId, setEditingId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -889,9 +889,11 @@ function MediaAdminPage() {
     event.preventDefault();
     if (!targetId) { setErro("Informe o ID do conteúdo ou episódio."); return; }
     const payload: Record<string, unknown> = { url_faixa: draft.url_faixa };
-    if (type === "audio" || type === "legenda") payload.linguagem = draft.linguagem;
-    if (type === "audio") payload.flag_original = draft.flag_original;
-    if (type === "video") payload.resolucao = draft.resolucao;
+    if (type === "video" || type === "legenda") payload.linguagem = draft.linguagem;
+    if (type === "video") {
+      payload.resolucao = draft.resolucao;
+      payload.flag_original = draft.flag_original;
+    }
     setSaving(true);
     setErro("");
     setSucesso("");
@@ -1026,7 +1028,6 @@ function MediaAdminPage() {
           <label className="form-group">
             <span className="form-label">Tipo de faixa</span>
             <select className="input" value={type} onChange={(event) => selectType(event.target.value)} disabled={editingId !== null}>
-              <option value="audio">Áudio</option>
               <option value="legenda">Legenda</option>
               <option value="video">Vídeo</option>
               <option value="thumbnail">Thumbnail</option>
@@ -1035,9 +1036,9 @@ function MediaAdminPage() {
         </div>
         <form className="admin-form-grid" onSubmit={salvar}>
           <EntityField field={{ name: "url_faixa", label: "URL da faixa", required: true, maxLength: 2048 }} value={draft.url_faixa ?? ""} onChange={(value) => setDraft((current) => ({ ...current, url_faixa: value }))} />
-          {(type === "audio" || type === "legenda") && <EntityField field={{ name: "linguagem", label: "Idioma", required: true, maxLength: 35 }} value={draft.linguagem ?? ""} onChange={(value) => setDraft((current) => ({ ...current, linguagem: value }))} />}
-          {type === "audio" && <EntityField field={{ name: "flag_original", label: "Áudio original", kind: "checkbox" }} value={draft.flag_original ?? false} onChange={(value) => setDraft((current) => ({ ...current, flag_original: value }))} />}
+          {(type === "video" || type === "legenda") && <EntityField field={{ name: "linguagem", label: "Idioma", required: true, maxLength: 35 }} value={draft.linguagem ?? ""} onChange={(value) => setDraft((current) => ({ ...current, linguagem: value }))} />}
           {type === "video" && <EntityField field={{ name: "resolucao", label: "Resolução", kind: "select", required: true, options: ["240p", "360p", "480p", "720p", "1080p", "1440p", "2160p", "4320p"].map((item) => ({ value: item, label: item })) }} value={draft.resolucao ?? "1080p"} onChange={(value) => setDraft((current) => ({ ...current, resolucao: value }))} />}
+          {type === "video" && <EntityField field={{ name: "flag_original", label: "Vídeo original", kind: "checkbox" }} value={draft.flag_original ?? false} onChange={(value) => setDraft((current) => ({ ...current, flag_original: value }))} />}
           <div className="admin-form-actions admin-field-wide">
             <button type="submit" className="btn btn-primary" disabled={saving || !targetId}>{saving ? "Salvando..." : editingId ? "Salvar alterações" : "Cadastrar faixa"}</button>
             {editingId && <button type="button" className="btn btn-secondary" onClick={() => { setEditingId(null); setDraft({ url_faixa: "", linguagem: "pt-BR", flag_original: false, resolucao: "1080p" }); }}>Cancelar</button>}

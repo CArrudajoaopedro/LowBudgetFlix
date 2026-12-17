@@ -1,4 +1,4 @@
-export type TipoFaixa = "audio" | "legenda" | "thumbnail" | "video";
+export type TipoFaixa = "legenda" | "thumbnail" | "video";
 export type ResolucaoVideo =
     | "240p"
     | "360p"

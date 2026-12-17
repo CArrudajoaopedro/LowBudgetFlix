@@ -351,7 +351,7 @@ export function PlayerScreen({ navigation, route }: Props) {
                     style={[playerScreenStyles.trackChip, selected && playerScreenStyles.trackChipSelected]}
                   >
                     <Text style={[playerScreenStyles.trackText, selected && playerScreenStyles.trackTextSelected]}>
-                      {track.resolucao || `Vídeo ${index + 1}`}
+                      {[track.resolucao || `Vídeo ${index + 1}`, track.linguagem, track.flag_original ? "Original" : null].filter(Boolean).join(" · ")}
                     </Text>
                   </Pressable>
                 );
