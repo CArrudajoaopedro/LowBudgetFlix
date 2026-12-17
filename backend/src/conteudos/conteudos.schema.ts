@@ -37,6 +37,10 @@ export const ConteudoResponseSchema = z.object({
     url_thumbnail: z.string().nullable().optional()
 })
 
+export const ConteudoComThumbnailResponseSchema = ConteudoResponseSchema.extend({
+    url_thumbnail: z.string().nullable()
+})
+
 export const QueryCategoriasConteudoSchema = z.object({
     skip: z.coerce.number().int().min(0).default(0),
     limit: z.coerce.number().int().min(1).max(1000).default(100)

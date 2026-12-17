@@ -54,7 +54,16 @@ export async function getConteudos(id_categoria: number, titulo: string | null |
         values.push(`%${titulo}%`);
         where_clause += ` AND con.titulo ILIKE $${values.length}`;
     }
-    const query = `SELECT con.* FROM categorias_conteudos AS cat_con
+    const query = `SELECT con.*,
+        (
+            SELECT faixa.url_faixa
+            FROM faixas AS faixa
+            WHERE faixa.id_conteudo = con.id
+                AND faixa.tipo = 'thumbnail'
+            ORDER BY faixa.id
+            LIMIT 1
+        ) AS url_thumbnail
+    FROM categorias_conteudos AS cat_con
     JOIN conteudos AS con
     ON cat_con.id_conteudo = con.id
     WHERE ${where_clause}

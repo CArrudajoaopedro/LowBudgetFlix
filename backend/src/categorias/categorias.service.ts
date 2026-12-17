@@ -2,7 +2,7 @@ import * as categoriasRepository from "./categorias.repository";
 import * as appErrors from "../errors/AppErrors";
 import { ResponseCategoriaSchema } from "./categorias.schema";
 import { getPaginationMetadata } from "../pagination";
-import { ConteudoResponseSchema } from "../conteudos/conteudos.schema";
+import { ConteudoComThumbnailResponseSchema } from "../conteudos/conteudos.schema";
 
 export async function create(nome: string)
 {
@@ -34,7 +34,7 @@ export async function getById(id: number)
 export async function getConteudos(id_categoria: number, titulo: string | null | undefined, skip = 0, limit = 100)
 {
     const result = await categoriasRepository.getConteudos(id_categoria, titulo, skip, limit);
-    const conteudos = result.items.map((i) => ConteudoResponseSchema.parse(i));
+    const conteudos = result.items.map((i) => ConteudoComThumbnailResponseSchema.parse(i));
     return {
         id_categoria: id_categoria,
         ...getPaginationMetadata(skip, limit, result.total),
