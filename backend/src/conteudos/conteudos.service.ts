@@ -134,12 +134,11 @@ export async function insertCategoria(id_conteudo: number, id_categoria: number)
 
 export async function update(id: number, dto: conteudosSchema.UpdateConteudoDTO)
 {
-    const {titulo, tipo, sinopse, lancamento, duracao} = dto;
+    const {titulo, sinopse, lancamento, duracao} = dto;
     const conteudo = await conteudosRepository.update(
         id,
         titulo,
         sinopse,
-        tipo,
         lancamento,
         duracao
     );

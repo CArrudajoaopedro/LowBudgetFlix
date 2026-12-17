@@ -18,6 +18,7 @@ interface Field {
   minLength?: number;
   maxLength?: number;
   step?: number;
+  disabledOnEdit?: boolean;
   options?: { value: string; label: string }[];
 }
 
@@ -32,7 +33,7 @@ interface SimpleEntityConfig {
   removable?: boolean;
   photoUpload?: boolean;
   createEndpoint?: (draft: Draft) => string;
-  toPayload?: (draft: Draft) => Record<string, unknown>;
+  toPayload?: (draft: Draft, editing: boolean) => Record<string, unknown>;
   display: (record: RecordData) => string;
 }
 
@@ -44,7 +45,7 @@ const simpleEntities: Record<string, SimpleEntityConfig> = {
     responseKey: "conteudos",
     fields: [
       { name: "titulo", label: "Título", required: true, maxLength: 200 },
-      { name: "tipo", label: "Tipo", kind: "select", required: true, options: [
+      { name: "tipo", label: "Tipo", kind: "select", required: true, disabledOnEdit: true, options: [
         { value: "filme", label: "Filme" },
         { value: "serie", label: "Série" },
       ] },
@@ -55,9 +56,9 @@ const simpleEntities: Record<string, SimpleEntityConfig> = {
     initialDraft: { titulo: "", tipo: "filme", sinopse: "", lancamento: "", duracao: "" },
     editable: true,
     display: (record) => `${String(record.titulo)} · ${record.tipo === "serie" ? "Série" : "Filme"}`,
-    toPayload: (draft) => ({
+    toPayload: (draft, editing) => ({
       titulo: draft.titulo,
-      tipo: draft.tipo,
+      ...(!editing ? { tipo: draft.tipo } : {}),
       sinopse: draft.sinopse,
       lancamento: draft.lancamento,
       duracao: draft.duracao === "" ? null : Number(draft.duracao),
@@ -161,10 +162,12 @@ function EntityField({
   field,
   value,
   onChange,
+  disabled,
 }: {
   field: Field;
   value: FormValue;
   onChange: (value: FormValue) => void;
+  disabled?: boolean;
 }) {
   if (field.kind === "checkbox") {
     return (
@@ -180,6 +183,7 @@ function EntityField({
     required: field.required,
     minLength: field.minLength,
     maxLength: field.maxLength,
+    disabled,
   };
 
   return (
@@ -266,7 +270,7 @@ function SimpleCrudPage({ config }: { config: SimpleEntityConfig }) {
       const endpoint = editing
         ? `${config.endpoint.split("?")[0]}/${editing.id}`
         : config.createEndpoint?.(draft) ?? config.endpoint.split("?")[0];
-      const payload = config.toPayload?.(draft) ?? draft;
+      const payload = config.toPayload?.(draft, Boolean(editing)) ?? draft;
       let body: BodyInit = JSON.stringify(payload);
       if (config.photoUpload) {
         const formData = new FormData();
@@ -315,6 +319,7 @@ function SimpleCrudPage({ config }: { config: SimpleEntityConfig }) {
               field={field}
               key={field.name}
               value={draft[field.name] ?? ""}
+              disabled={Boolean(editing && field.disabledOnEdit)}
               onChange={(value) => setDraft((current) => ({ ...current, [field.name]: value }))}
             />
           ))}

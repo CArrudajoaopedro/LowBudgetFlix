@@ -20,9 +20,9 @@ export const CreateConteudoSchema = z.object({
     duracao: z.int().nullable()
 });
 
-export const UpdateConteudoSchema = CreateConteudoSchema.partial().refine(
-    ({titulo, sinopse, tipo, lancamento, duracao}) => 
-        titulo !== undefined || sinopse !== undefined || tipo !== undefined || lancamento !== undefined || duracao !== undefined,
+export const UpdateConteudoSchema = CreateConteudoSchema.omit({ tipo: true }).partial().strict().refine(
+    ({titulo, sinopse, lancamento, duracao}) =>
+        titulo !== undefined || sinopse !== undefined || lancamento !== undefined || duracao !== undefined,
     { message: "One of the fields must be defined" }
 );
 

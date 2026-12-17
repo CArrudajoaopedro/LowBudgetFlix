@@ -169,7 +169,6 @@ export async function update(
     id: number,
     titulo: string | null | undefined,
     sinopse: string | null | undefined,
-    tipo: TipoConteudo | null | undefined,
     lancamento: Date | null | undefined,
     duracao: number | null | undefined
 )
@@ -186,11 +185,6 @@ export async function update(
     {
         updateQueries.push(`sinopse = $${updatedValues.length + 1}`);
         updatedValues.push(sinopse);
-    }
-    if (tipo)
-    {
-        updateQueries.push(`tipo = $${updatedValues.length + 1}`);
-        updatedValues.push(tipo);
     }
     if (lancamento)
     {
