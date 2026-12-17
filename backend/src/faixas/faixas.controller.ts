@@ -145,8 +145,12 @@ export function createFaixaUploadStaticFilme(type: string)
 export async function play(req: Request, res: Response, next: NextFunction)
 {
     const id = res.locals.params.id;
-    const {start, end} = res.locals.headers.range;
-    const {fileStream, chunkSize, fileSize} = await faixasService.play(id, start, end);
+    const range = res.locals.headers.range;
+    const {fileStream, chunkSize, fileSize, start, partial} = await faixasService.play(
+        id,
+        range?.start ?? null,
+        range?.end ?? null
+    );
     const faixa = await faixasService.getById(id);
     const extension = faixa?.url_faixa.toLowerCase().split(".").pop();
     const contentType =
@@ -155,12 +159,15 @@ export async function play(req: Request, res: Response, next: NextFunction)
             : extension === "mkv"
                 ? "video/x-matroska"
                 : "video/mp4";
-    res.writeHead(206, {
-        "Content-Range": `bytes ${start}-${start + chunkSize - 1}/${fileSize}`,
+    const headers: Record<string, string | number> = {
         "Accept-Ranges": "bytes",
-        "Content-Length": chunkSize,
+        "Content-Length": partial ? chunkSize : fileSize,
         "Content-Type": contentType
-    });
+    };
+    if (partial) {
+        headers["Content-Range"] = `bytes ${start}-${start + chunkSize - 1}/${fileSize}`;
+    }
+    res.writeHead(partial ? 206 : 200, headers);
     return fileStream.pipe(res);
 }
 

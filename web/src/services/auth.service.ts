@@ -1,4 +1,4 @@
-const TOKEN_KEY = "@lowbudgetflix-token";
+const TOKEN_KEY = "lowbudgetflix.token";
 
 export function getToken()
 {

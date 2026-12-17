@@ -190,7 +190,7 @@ export async function remove(id: number)
     await fs.promises.unlink(filePath).catch(() => {});
 }
 
-function streamVideo(filePath: string, start: number, requestedEnd: number | null) {
+function streamVideo(filePath: string, start: number | null, requestedEnd: number | null) {
     if (!fs.existsSync(filePath))
     {
         throw new appErrors.NotFoundError("Arquivo não encontrado.");
@@ -198,16 +198,34 @@ function streamVideo(filePath: string, start: number, requestedEnd: number | nul
     const MAX_CHUNK_SIZE = 4 * 1024 * 1024; // 4 MB
     const stat = fs.statSync(filePath);
     const fileSize = stat.size;
+    if (start === null)
+    {
+        return {
+            fileStream: fs.createReadStream(filePath),
+            chunkSize: fileSize,
+            fileSize,
+            start: 0,
+            partial: false
+        };
+    }
     if (start >= fileSize)
     {
         throw new appErrors.RangeNotSatisfiableError("Parte solicitada fora dos limites do arquivo", fileSize);
     }
-    const end = requestedEnd ? Math.min(requestedEnd, start + MAX_CHUNK_SIZE - 1, fileSize - 1) : Math.min(start + MAX_CHUNK_SIZE - 1, fileSize - 1);
+    const end = requestedEnd !== null
+        ? Math.min(requestedEnd, start + MAX_CHUNK_SIZE - 1, fileSize - 1)
+        : Math.min(start + MAX_CHUNK_SIZE - 1, fileSize - 1);
     const chunkSize = end - start + 1;
-    return {fileStream: fs.createReadStream(filePath, { start, end }), chunkSize, fileSize};
+    return {
+        fileStream: fs.createReadStream(filePath, { start, end }),
+        chunkSize,
+        fileSize,
+        start,
+        partial: true
+    };
 }
 
-export async function play(id: number, start: number, requestedEnd: number | null)
+export async function play(id: number, start: number | null, requestedEnd: number | null)
 {
     const faixa = await faixasRepository.getById(id);
     if (!faixa || faixa.tipo != 'video')

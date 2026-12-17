@@ -93,7 +93,7 @@ const ByteRangeSchema = z.string().regex(/^bytes=\d+-\d*$/).transform((range, ct
     return { start, end };
 });
 export const PlayFaixaHeadersSchema = z.object({
-    range: ByteRangeSchema
+    range: ByteRangeSchema.optional()
 });
 export type CreateAudioDTO = z.infer<typeof CreateAudioSchema>;
 export type CreateVideoDTO = z.infer<typeof CreateVideoSchema>;
