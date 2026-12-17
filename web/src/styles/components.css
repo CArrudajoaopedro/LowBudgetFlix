@@ -473,6 +473,63 @@
   line-height: 1.15;
 }
 
+.conteudo-avaliacao {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: rgba(0, 0, 0, 0.18);
+}
+
+.conteudo-avaliacao-resumo,
+.conteudo-avaliacao-voto {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.conteudo-avaliacao-estrelas {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.conteudo-avaliacao-estrelas .estrela-ativa {
+  color: #f5c518;
+}
+
+.seletor-estrelas button {
+  padding: 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+}
+
+.seletor-estrelas button:hover:not(:disabled),
+.seletor-estrelas button:focus-visible {
+  color: #f5c518;
+}
+
+.seletor-estrelas button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.conteudo-avaliacao-nota {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .meta-badge-link {
   transition: border-color 0.15s ease, color 0.15s ease;
 }

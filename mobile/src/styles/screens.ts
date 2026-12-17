@@ -636,6 +636,51 @@ export const detailsStyles = StyleSheet.create({
     lineHeight: 23,
     marginTop: 18,
   },
+  ratings: {
+    gap: 12,
+    marginTop: 24,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.bgSecondary,
+  },
+  ratingSummary: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  ratingYourVote: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  ratingStars: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+  },
+  ratingStar: {
+    color: theme.colors.textMuted,
+    fontSize: 25,
+    lineHeight: 30,
+  },
+  ratingStarActive: {
+    color: "#f5c518",
+    fontSize: 25,
+    lineHeight: 30,
+  },
+  ratingSummaryText: {
+    color: theme.colors.textSecondary,
+    fontSize: 13,
+  },
+  ratingYourScore: {
+    color: theme.colors.textPrimary,
+    fontSize: 13,
+    fontWeight: "700",
+  },
   watchButton: {
     minHeight: 52,
     flexDirection: "row",

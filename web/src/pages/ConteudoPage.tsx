@@ -6,6 +6,21 @@ import { Loading } from "../components/Loading";
 import { ArtistaCard } from "../components/ArtistaCard";
 import { useAuth } from "../contexts/AuthContext";
 
+interface AvaliacoesStats {
+  media?: number | string;
+  total_avaliacoes: number | string;
+  sua_nota?: number;
+}
+
+async function getApiError(response: Response, fallback: string) {
+  try {
+    const data = await response.json();
+    return data.error?.message || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function ConteudoPage() {
   const { id } = useParams<{ id: string }>();
   const { isAdmin } = useAuth();
@@ -19,6 +34,10 @@ export function ConteudoPage() {
 
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
+  const [avaliacoes, setAvaliacoes] = useState<AvaliacoesStats>({ total_avaliacoes: 0 });
+  const [avaliacoesLoading, setAvaliacoesLoading] = useState(true);
+  const [salvandoAvaliacao, setSalvandoAvaliacao] = useState(false);
+  const [erroAvaliacao, setErroAvaliacao] = useState("");
 
   useEffect(() => {
     if (!id) {
@@ -121,6 +140,67 @@ export function ConteudoPage() {
     carregarConteudo();
   }, [id]);
 
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+
+    async function carregarAvaliacoes() {
+      setAvaliacoesLoading(true);
+      setErroAvaliacao("");
+      try {
+        const response = await apiFetch(`/api/conteudos/${id}/avaliacoes`);
+        if (!response.ok) {
+          throw new Error(await getApiError(response, "Não foi possível carregar as avaliações."));
+        }
+        const stats: AvaliacoesStats = await response.json();
+        if (active) setAvaliacoes(stats);
+      } catch (reason) {
+        if (active) {
+          setErroAvaliacao(reason instanceof Error ? reason.message : "Não foi possível carregar as avaliações.");
+        }
+      } finally {
+        if (active) setAvaliacoesLoading(false);
+      }
+    }
+
+    void carregarAvaliacoes();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  async function avaliarConteudo(nota: number) {
+    if (!id || salvandoAvaliacao) return;
+    setSalvandoAvaliacao(true);
+    setErroAvaliacao("");
+    try {
+      const response = await apiFetch(`/api/conteudos/${id}/avaliacoes`, {
+        method: "PUT",
+        body: JSON.stringify({ nota }),
+      });
+      if (!response.ok) {
+        throw new Error(await getApiError(response, "Não foi possível salvar sua avaliação."));
+      }
+
+      setAvaliacoes((current) => ({ ...current, sua_nota: nota }));
+      try {
+        const statsResponse = await apiFetch(`/api/conteudos/${id}/avaliacoes`);
+        if (!statsResponse.ok) {
+          throw new Error(await getApiError(statsResponse, "Não foi possível atualizar a média."));
+        }
+        setAvaliacoes(await statsResponse.json());
+      } catch (reason) {
+        setErroAvaliacao(
+          `Sua avaliação foi salva, mas não foi possível atualizar a média. ${reason instanceof Error ? reason.message : ""}`.trim(),
+        );
+      }
+    } catch (reason) {
+      setErroAvaliacao(reason instanceof Error ? reason.message : "Não foi possível salvar sua avaliação.");
+    } finally {
+      setSalvandoAvaliacao(false);
+    }
+  }
+
   if (loading) {
     return <Loading text="conteúdo" />;
   }
@@ -143,6 +223,9 @@ export function ConteudoPage() {
 
   const episodiosDaTemporadaAtual =
     temporadas.find(([temp]) => temp === temporadaAtiva)?.[1] ?? [];
+  const mediaAvaliacoes = avaliacoes.media == null ? null : Number(avaliacoes.media);
+  const totalAvaliacoes = Number(avaliacoes.total_avaliacoes) || 0;
+  const estrelasMedia = mediaAvaliacoes == null ? 0 : Math.round(mediaAvaliacoes);
 
   return (
     <div className="container">
@@ -199,6 +282,47 @@ export function ConteudoPage() {
           {conteudo.sinopse && (
             <p className="artista-hero-bio">{conteudo.sinopse}</p>
           )}
+
+          <section className="conteudo-avaliacao" aria-label="Avaliações do conteúdo">
+            <div className="conteudo-avaliacao-resumo">
+              <span className="conteudo-avaliacao-estrelas" aria-label={`${estrelasMedia} de 5 estrelas`}>
+                {Array.from({ length: 5 }, (_, index) => (
+                  <span key={index} aria-hidden="true" className={index < estrelasMedia ? "estrela-ativa" : ""}>★</span>
+                ))}
+              </span>
+              <span className="conteudo-avaliacao-media">
+                {avaliacoesLoading
+                  ? "Carregando avaliações..."
+                  : mediaAvaliacoes == null
+                    ? `Sem avaliações · ${totalAvaliacoes} avaliações`
+                    : `${mediaAvaliacoes.toFixed(1)} de 5 · ${totalAvaliacoes} ${totalAvaliacoes === 1 ? "avaliação" : "avaliações"}`}
+              </span>
+            </div>
+            <div className="conteudo-avaliacao-voto">
+              <span>Sua avaliação:</span>
+              <div className="conteudo-avaliacao-estrelas seletor-estrelas" role="group" aria-label="Avalie de 1 a 5 estrelas">
+                {Array.from({ length: 5 }, (_, index) => {
+                  const nota = index + 1;
+                  return (
+                    <button
+                      key={nota}
+                      type="button"
+                      className={nota <= (avaliacoes.sua_nota ?? 0) ? "estrela-ativa" : ""}
+                      aria-label={`${nota} ${nota === 1 ? "estrela" : "estrelas"}`}
+                      aria-pressed={avaliacoes.sua_nota === nota}
+                      disabled={avaliacoesLoading || salvandoAvaliacao}
+                      onClick={() => void avaliarConteudo(nota)}
+                    >
+                      ★
+                    </button>
+                  );
+                })}
+              </div>
+              {avaliacoes.sua_nota != null && <span className="conteudo-avaliacao-nota">{avaliacoes.sua_nota}/5</span>}
+              {salvandoAvaliacao && <span className="conteudo-avaliacao-media">Salvando...</span>}
+            </div>
+            {erroAvaliacao && <p className="error-msg" role="alert">{erroAvaliacao}</p>}
+          </section>
 
           {/* Ação principal: botão Assistir apenas se for Filme */}
           {!ehSerie && (

@@ -31,6 +31,12 @@ interface CreditsResponse {
   creditos: Record<string, Credit[]>;
 }
 
+interface RatingsResponse {
+  media?: number | string;
+  total_avaliacoes: number | string;
+  sua_nota?: number;
+}
+
 export function DetailsScreen({ route, navigation }: Props) {
   const { contentId } = route.params;
   const { token } = useAuth();
@@ -42,6 +48,10 @@ export function DetailsScreen({ route, navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [imageFailed, setImageFailed] = useState(false);
+  const [ratings, setRatings] = useState<RatingsResponse>({ total_avaliacoes: 0 });
+  const [ratingsLoading, setRatingsLoading] = useState(true);
+  const [savingRating, setSavingRating] = useState(false);
+  const [ratingError, setRatingError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,12 +117,71 @@ export function DetailsScreen({ route, navigation }: Props) {
     return () => controller.abort();
   }, [contentId, token]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadRatings() {
+      setRatingsLoading(true);
+      setRatingError("");
+      try {
+        const result = await apiRequest<RatingsResponse>(
+          `/api/conteudos/${contentId}/avaliacoes`,
+          { signal: controller.signal },
+          token,
+        );
+        if (!controller.signal.aborted) setRatings(result);
+      } catch (reason) {
+        if (!controller.signal.aborted) {
+          setRatingError(reason instanceof Error ? reason.message : "Não foi possível carregar as avaliações.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setRatingsLoading(false);
+      }
+    }
+
+    void loadRatings();
+    return () => controller.abort();
+  }, [contentId, token]);
+
+  async function submitRating(score: number) {
+    if (savingRating) return;
+    setSavingRating(true);
+    setRatingError("");
+    try {
+      await apiRequest(
+        `/api/conteudos/${contentId}/avaliacoes`,
+        { method: "PUT", body: JSON.stringify({ nota: score }) },
+        token,
+      );
+      setRatings((current) => ({ ...current, sua_nota: score }));
+      try {
+        const refreshed = await apiRequest<RatingsResponse>(
+          `/api/conteudos/${contentId}/avaliacoes`,
+          {},
+          token,
+        );
+        setRatings(refreshed);
+      } catch (reason) {
+        setRatingError(
+          `Sua avaliação foi salva, mas não foi possível atualizar a média. ${reason instanceof Error ? reason.message : ""}`.trim(),
+        );
+      }
+    } catch (reason) {
+      setRatingError(reason instanceof Error ? reason.message : "Não foi possível salvar sua avaliação.");
+    } finally {
+      setSavingRating(false);
+    }
+  }
+
   const seasons = useMemo(
     () => [...new Set(episodes.map((episode) => episode.temporada))].sort((a, b) => a - b),
     [episodes],
   );
   const visibleEpisodes = episodes.filter((episode) => episode.temporada === activeSeason);
   const imageUri = getMediaUrl(content?.url_thumbnail);
+  const averageRating = ratings.media == null ? null : Number(ratings.media);
+  const ratingCount = Number(ratings.total_avaliacoes) || 0;
+  const averageStars = averageRating == null ? 0 : Math.round(averageRating);
 
   if (loading) {
     return (
@@ -190,6 +259,53 @@ export function DetailsScreen({ route, navigation }: Props) {
         </View>
       ) : null}
       {content.sinopse ? <Text style={detailsStyles.synopsis}>{content.sinopse}</Text> : null}
+
+      <View style={detailsStyles.ratings} accessibilityLabel="Avaliações do conteúdo">
+        <Text style={detailsStyles.sectionTitle}>Avaliações</Text>
+        <View style={detailsStyles.ratingSummary}>
+          <View style={detailsStyles.ratingStars} accessibilityLabel={`${averageStars} de 5 estrelas`}>
+            {Array.from({ length: 5 }, (_, index) => (
+              <Text key={index} style={index < averageStars ? detailsStyles.ratingStarActive : detailsStyles.ratingStar}>
+                ★
+              </Text>
+            ))}
+          </View>
+          <Text style={detailsStyles.ratingSummaryText}>
+            {ratingsLoading
+              ? "Carregando avaliações..."
+              : averageRating == null
+                ? `Sem avaliações · ${ratingCount} avaliações`
+                : `${averageRating.toFixed(1)} de 5 · ${ratingCount} ${ratingCount === 1 ? "avaliação" : "avaliações"}`}
+          </Text>
+        </View>
+        <View style={detailsStyles.ratingYourVote}>
+          <Text style={detailsStyles.ratingSummaryText}>Sua avaliação:</Text>
+          <View style={detailsStyles.ratingStars} accessibilityRole="group" accessibilityLabel="Avalie de 1 a 5 estrelas">
+            {Array.from({ length: 5 }, (_, index) => {
+              const score = index + 1;
+              const selected = ratings.sua_nota != null && score <= ratings.sua_nota;
+              return (
+                <Pressable
+                  key={score}
+                  onPress={() => void submitRating(score)}
+                  disabled={ratingsLoading || savingRating}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${score} ${score === 1 ? "estrela" : "estrelas"}`}
+                  accessibilityState={{ disabled: ratingsLoading || savingRating, selected: ratings.sua_nota === score }}
+                  hitSlop={4}
+                >
+                  <Text style={selected ? detailsStyles.ratingStarActive : detailsStyles.ratingStar}>★</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {ratings.sua_nota != null ? (
+            <Text style={detailsStyles.ratingYourScore}>{ratings.sua_nota}/5</Text>
+          ) : null}
+          {savingRating ? <Text style={detailsStyles.ratingSummaryText}>Salvando...</Text> : null}
+        </View>
+        {ratingError ? <Text style={components.errorMsg} accessibilityRole="alert">{ratingError}</Text> : null}
+      </View>
 
       {!isSeries ? (
         <Pressable
