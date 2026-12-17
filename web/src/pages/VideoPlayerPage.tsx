@@ -173,6 +173,12 @@ function PlaybackPage({
     Number.isSafeInteger(numericId) && numericId > 0
       ? `/assistir/${kind}/${numericId}`
       : "";
+  const manifestEndpoint = kind === "filme"
+    ? `/api/conteudos/${numericId}/assistir`
+    : `/api/episodios/${numericId}/assistir`;
+  const historyEndpoint = kind === "filme"
+    ? `/api/conteudos/${numericId}/historico`
+    : `/api/episodios/${numericId}/historico`;
   const [state, setState] = useState<PlaybackState | null>(null);
   const currentState = state?.endpoint === endpoint ? state : null;
 
@@ -278,6 +284,8 @@ function PlaybackPage({
               <VideoPlayer
                 videoId={currentState.data.videos[0].id}
                 legendas={currentState.data.legendas}
+                manifestEndpoint={manifestEndpoint}
+                historyEndpoint={historyEndpoint}
               />
             </section>
           )}

@@ -940,6 +940,51 @@ export const playerScreenStyles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "700",
   },
+  resumePanel: {
+    alignItems: "center",
+    padding: 16,
+    marginTop: 14,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.bgSecondary,
+  },
+  resumeText: {
+    color: theme.colors.textPrimary,
+    fontSize: 15,
+    fontWeight: "700",
+    marginBottom: 12,
+    textAlign: "center",
+  },
+  resumeButton: {
+    width: "100%",
+    minHeight: 46,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.accentPrimary,
+  },
+  resumeButtonDisabled: {
+    opacity: 0.55,
+  },
+  resumeButtonText: {
+    color: "#ffffff",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  restartButton: {
+    minHeight: 42,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    marginTop: 5,
+  },
+  restartButtonText: {
+    color: theme.colors.textPrimary,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  resumeButtonTextDisabled: {
+    opacity: 0.55,
+  },
   playerMessage: {
     color: theme.colors.textSecondary,
     fontSize: 14,
