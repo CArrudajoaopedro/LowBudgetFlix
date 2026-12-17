@@ -107,6 +107,18 @@ export async function getCategorias(id_conteudo: number, skip = 0, limit = 100)
         total: Number(countResult.rows[0].total)
     };
 }
+export async function getFaixasAssociadasDeep(id: number)
+{
+    const query = `SELECT url_faixa, tipo
+     FROM public.faixas
+     WHERE id_conteudo = $1
+        OR id_episodio IN (
+          SELECT id FROM public.episodios WHERE id_conteudo = $1
+        )`;
+    const result = await pool.query(query, [id]);
+    const faixas = result.rows;
+    return faixas;
+}
 export async function create(
     titulo: string,
     sinopse: string,

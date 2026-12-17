@@ -6,6 +6,7 @@ import { getByFilme as getFaixas } from "../faixas/faixas.repository";
 import { Conteudo } from "./conteudos.entity";
 import { Faixa } from "../faixas/faixas.entity";
 import { getPaginationMetadata } from "../pagination";
+import { removeFaixasFilesBatch } from "../faixas/faixas.service";
 
 export async function _assertFilmeIdExiste(id: number, db: any = null)
 {
@@ -157,9 +158,11 @@ export async function removeCategoria(id_conteudo: number, id_categoria: number)
 
 export async function remove(id: number)
 {
+    const faixas = await conteudosRepository.getFaixasAssociadasDeep(id);
     const deleted = await conteudosRepository.remove(id);
     if (!deleted)
     {
         throw new appErrors.NotFoundError("Conteudo não encontrado.");
     }
+    await removeFaixasFilesBatch(faixas);
 }

@@ -277,5 +277,9 @@ export async function remove(id: number, db: Pool | PoolClient = pool)
     const query = "DELETE FROM faixas WHERE id = $1 RETURNING *";
     const values = [id];
     const deleted = await db.query(query, values);
+    if (deleted.rowCount === 0)
+    {
+        return null;
+    }
     return new Faixa(deleted.rows[0]);
 }

@@ -190,6 +190,28 @@ export async function remove(id: number)
     await fs.promises.unlink(filePath).catch(() => {});
 }
 
+export async function removeFaixasFilesBatch(faixas: {url_faixa: string, tipo: string}[])
+{
+    const paths = faixas.map((faixa) => {
+        if (faixa.tipo === 'thumbnail')
+        {
+            return faixa.url_faixa;
+        }
+        return path.resolve(process.cwd(), "storage", faixa.tipo, path.basename(faixa.url_faixa));
+    })
+    const deleteFiles = Promise.allSettled(
+        paths.map(async (filePath) => {
+            await fs.promises.unlink(filePath);
+        })
+    )
+    const results = await deleteFiles;
+    results.forEach((result, index) => {
+        if (result.status === "rejected" && result.reason?.code !== "ENOENT") {
+            console.error(`Erro ao remover arquivo físico (${paths[index]}):`, result.reason);
+        }
+    });
+}
+
 function streamVideo(filePath: string, start: number | null, requestedEnd: number | null) {
     if (!fs.existsSync(filePath))
     {

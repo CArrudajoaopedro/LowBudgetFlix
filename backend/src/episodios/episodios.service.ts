@@ -7,6 +7,7 @@ import { Faixa } from "../faixas/faixas.entity";
 import { getByUsuarioEpisodio as getHistorico } from "../historico_visualizacao/historico_visualizacao.repository";
 import { getByEpisodio as getFaixas } from "../faixas/faixas.repository";
 import { getById as getConteudo } from "../conteudos/conteudos.repository";
+import { removeFaixasFilesBatch } from "../faixas/faixas.service";
 
 async function _assertSerieIdExiste(id: number, db: any)
 {
@@ -112,9 +113,11 @@ export async function update(id: number, dto: UpdateEpisodioDTO)
 
 export async function remove(id: number)
 {
+    const faixas = await getFaixas(id, null, null, null, null);
     const deleted = await episodiosRepository.remove(id);
     if (!deleted)
     {
         throw new appError.NotFoundError("Episódio não encontrado.");
     }
+    await removeFaixasFilesBatch(faixas);
 }

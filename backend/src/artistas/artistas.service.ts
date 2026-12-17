@@ -3,6 +3,7 @@ import * as appErrors from "../errors/AppErrors";
 import { ResponseArtistaSchema, UpdateArtistaDTO } from "./artistas.schema";
 import { Artista } from "./artistas.entity";
 import { getPaginationMetadata } from "../pagination";
+import fs from "node:fs/promises"
 
 export async function create(dto: Artista)
 {
@@ -48,5 +49,9 @@ export async function remove(id: number)
     if (!deleted)
     {
         throw new appErrors.NotFoundError("Artista não encontrado");
+    }
+    if (deleted.url_foto)
+    {
+        await fs.unlink(deleted.url_foto).catch(() => {});
     }
 }
