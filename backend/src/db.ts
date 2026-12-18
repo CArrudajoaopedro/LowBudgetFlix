@@ -13,6 +13,9 @@ export const pool = new Pool(
         },
     }
 );
+pool.on('error', (err) => {
+  console.error('Conexão com o banco perdida:', err.message);
+});
 
 export async function transaction(func: any, ...args: any[])
 {

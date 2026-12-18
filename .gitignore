@@ -1,4 +1,23 @@
+# Arquivos de ambiente / segredos
 .env
+.env.local
+.env.*.local
+# Builds gerados (Frontend Vite e Backend TypeScript)
+dist/
+build/
+# Expo / React Native
+.expo/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+# Logs e SO
+*.log
+npm-debug.log*
+.DS_Store
+# etc
 *.exe
 bin/
 **/node_modules/
