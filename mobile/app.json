@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "LowBudgetFlix",
-    "slug": "mobile",
+    "slug": "lowbudgetflix",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
@@ -16,7 +16,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "br.ufs.dcomp.lowbudgetflix.joaopedrocardosoarruda"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -30,6 +31,12 @@
           "initialOrientation": "PORTRAIT_UP"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "a1dd3613-af17-4efa-8ccb-a08a381f7a0f"
+      }
+    },
+    "owner": "carrudajoaopedro"
   }
 }
