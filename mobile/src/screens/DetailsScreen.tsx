@@ -204,7 +204,7 @@ export function DetailsScreen({ route, navigation }: Props) {
   }
 
   const isSeries = content.tipo === "serie";
-  const year = content.lancamento ? new Date(content.lancamento).getFullYear() : null;
+  const year = content.lancamento ? Number(content.lancamento.slice(0, 4)) : null;
 
   return (
     <ScrollView

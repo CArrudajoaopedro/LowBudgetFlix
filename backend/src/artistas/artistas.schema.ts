@@ -12,7 +12,10 @@ export const QueryArtistaSchema = z.object({
 }).partial()
 export const CreateArtistaSchema = z.object({
     nome: z.string().min(1).max(100),
-    nascimento: z.coerce.date().max(new Date()),
+    nascimento: z.iso.date().refine(
+        (date) => date <= new Date().toISOString().slice(0, 10),
+        { message: "A data de nascimento não pode estar no futuro" }
+    ),
     nacionalidade: z.string().min(3).max(3),
     url_foto: ArtistaPhotoUrlSchema.nullable().default(null)
 })

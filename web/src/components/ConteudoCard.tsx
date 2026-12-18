@@ -10,7 +10,7 @@ export function ConteudoCard({conteudo}: {conteudo: any})
         <div style={{ padding: "12px" }}>
         <h3 style={{ fontSize: "1rem", marginBottom: "4px" }}>{conteudo.titulo}</h3>
         <span style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
-            {conteudo.lancamento ? new Date(conteudo.lancamento).getFullYear() : "N/A"} • {conteudo.tipo}
+            {conteudo.lancamento ? String(conteudo.lancamento).slice(0, 4) : "N/A"} • {conteudo.tipo}
         </span>
         </div>
     </Link>)

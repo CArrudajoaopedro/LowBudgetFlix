@@ -1,5 +1,7 @@
-import { Pool } from "pg";
+import { Pool, types } from "pg";
 import { loadConfig } from "./config";
+
+types.setTypeParser(1082, (value) => value);
 
 const config = loadConfig({databaseUrl: true, jwtSecret: false});
 const isLocal: boolean = config.databaseUrl!.includes("localhost") ||config.databaseUrl!.includes("127.0.0.1");

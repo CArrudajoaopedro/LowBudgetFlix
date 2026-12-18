@@ -207,7 +207,7 @@ export function ArtistDetailsScreen({ route, navigation }: ArtistDetailsProps) {
     );
   }
 
-  const birthYear = artist.nascimento ? new Date(artist.nascimento).getUTCFullYear() : null;
+  const birthYear = artist.nascimento ? Number(artist.nascimento.slice(0, 4)) : null;
 
   return (
     <ScrollView style={components.screen} contentContainerStyle={artistStyles.detail}>

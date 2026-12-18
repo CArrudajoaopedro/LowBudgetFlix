@@ -5,7 +5,7 @@ export const EpisodioResponseSchema = z.object({
     id_conteudo: z.int(),
     titulo: z.string(),
     sinopse: z.string(),
-    lancamento: z.date(),
+    lancamento: z.iso.date(),
     duracao: z.int(),
     temporada: z.int(),
     numero: z.int(),
@@ -16,7 +16,7 @@ export const CreateEpisodioSchema = z.object({
     id_conteudo: z.int(),
     titulo: z.string().min(1).max(200),
     sinopse: z.string().min(1).max(360),
-    lancamento: z.coerce.date(),
+    lancamento: z.iso.date(),
     duracao: z.int().min(1),
     temporada: z.int().min(1),
     numero: z.int().min(1)

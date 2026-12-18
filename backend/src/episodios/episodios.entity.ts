@@ -3,7 +3,7 @@ export class Episodio {
     private _id_conteudo: number;
     private _titulo: string;
     private _sinopse: string;
-    private _lancamento: Date;
+    private _lancamento: string;
     private _duracao: number;
     private _temporada: number;
     private _numero: number;
@@ -14,7 +14,7 @@ export class Episodio {
         id_conteudo: number;
         titulo: string;
         sinopse: string;
-        lancamento: Date;
+        lancamento: string;
         duracao: number;
         temporada: number;
         numero: number;
@@ -38,8 +38,8 @@ export class Episodio {
     public set titulo(value: string) { this._titulo = value; }
     public get sinopse(): string { return this._sinopse; }
     public set sinopse(value: string) { this._sinopse = value; }
-    public get lancamento(): Date { return this._lancamento; }
-    public set lancamento(value: Date) { this._lancamento = value; }
+    public get lancamento(): string { return this._lancamento; }
+    public set lancamento(value: string) { this._lancamento = value; }
     public get duracao(): number { return this._duracao; }
     public set duracao(value: number) { this._duracao = value; }
     public get temporada(): number { return this._temporada; }

@@ -24,7 +24,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Catalog">;
 function ContentCard({ item, onPress }: { item: Content; onPress: () => void }) {
   const [imageFailed, setImageFailed] = useState(false);
   const imageUri = getMediaUrl(item.url_thumbnail);
-  const year = item.lancamento ? new Date(item.lancamento).getFullYear() : null;
+  const year = item.lancamento ? Number(item.lancamento.slice(0, 4)) : null;
 
   return (
     <Pressable

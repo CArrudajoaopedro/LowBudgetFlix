@@ -5,7 +5,7 @@ export class Conteudo {
     private _titulo: string;
     private _sinopse: string;
     private _tipo: TipoConteudo;
-    private _lancamento: Date;
+    private _lancamento: string;
     private _duracao: number | null;
     private _criado_em: Date;
 
@@ -14,7 +14,7 @@ export class Conteudo {
         titulo: string;
         sinopse: string;
         tipo: TipoConteudo;
-        lancamento: Date;
+        lancamento: string;
         duracao: number | null;
         criado_em?: Date;
     }) {
@@ -34,8 +34,8 @@ export class Conteudo {
     public set sinopse(value: string) { this._sinopse = value; }
     public get tipo(): TipoConteudo { return this._tipo; }
     public set tipo(value: TipoConteudo) { this._tipo = value; }
-    public get lancamento(): Date { return this._lancamento; }
-    public set lancamento(value: Date) { this._lancamento = value; }
+    public get lancamento(): string { return this._lancamento; }
+    public set lancamento(value: string) { this._lancamento = value; }
     public get duracao(): number | null { return this._duracao; }
     public set duracao(value: number | null) { this._duracao = value; }
     public get criado_em(): Date { return this._criado_em; }

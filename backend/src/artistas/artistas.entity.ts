@@ -1,7 +1,7 @@
 export class Artista {
     private _id: number;
     private _nome: string;
-    private _nascimento: Date;
+    private _nascimento: string;
     private _nacionalidade: string;
     private _url_foto: string | null;
     private _criado_em: Date;
@@ -9,7 +9,7 @@ export class Artista {
     constructor(obj: {
         id?: number;
         nome: string;
-        nascimento: Date;
+        nascimento: string;
         nacionalidade: string;
         url_foto?: string | null;
         criado_em?: Date;
@@ -25,8 +25,8 @@ export class Artista {
     public get id(): number { return this._id; }
     public get nome(): string { return this._nome; }
     public set nome(value: string) { this._nome = value; }
-    public get nascimento(): Date { return this._nascimento; }
-    public set nascimento(value: Date) { this._nascimento = value; }
+    public get nascimento(): string { return this._nascimento; }
+    public set nascimento(value: string) { this._nascimento = value; }
     public get nacionalidade(): string { return this._nacionalidade; }
     public set nacionalidade(value: string) { this._nacionalidade = value; }
     public get url_foto(): string | null { return this._url_foto; }

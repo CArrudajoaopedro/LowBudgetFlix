@@ -7,8 +7,8 @@ export async function getFilteredPaged(
     titulo: string | null | undefined,
     sinopse: string | null | undefined,
     tipo: TipoConteudo | null | undefined,
-    lancamentoInicial: Date | null | undefined,
-    lancamentoFinal: Date | null | undefined,
+    lancamentoInicial: string | null | undefined,
+    lancamentoFinal: string | null | undefined,
     duracaoMinima: number | null | undefined,
     duracaoMaxima: number | null | undefined,
     skip: number = 0,
@@ -123,7 +123,7 @@ export async function create(
     titulo: string,
     sinopse: string,
     tipo: TipoConteudo,
-    lancamento: Date,
+    lancamento: string,
     duracao: number | null
 )
 {
@@ -169,7 +169,7 @@ export async function update(
     id: number,
     titulo: string | null | undefined,
     sinopse: string | null | undefined,
-    lancamento: Date | null | undefined,
+    lancamento: string | null | undefined,
     duracao: number | null | undefined
 )
 {
