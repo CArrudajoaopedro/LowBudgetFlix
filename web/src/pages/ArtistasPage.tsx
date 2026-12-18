@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { apiFetch } from "../services/api";
+import { apiFetch, getApiErrorMessage } from "../services/api";
 import { Navbar } from "../components/Navbar";
 import { Pagination } from "../components/Pagination";
 import { ArtistasGrid } from "../components/ArtistasGrid";
@@ -28,7 +28,8 @@ export function ArtistasPage() {
         const response = await apiFetch(`/api/artistas?${filters.join("&")}`);
 
         if (!response.ok) {
-          throw new Error("Não foi possível carregar a lista de artistas.");
+          const payload = await response.json().catch(() => undefined);
+          throw new Error(getApiErrorMessage(payload, "Não foi possível carregar a lista de artistas."));
         }
 
         const dados = await response.json();

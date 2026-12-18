@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Navbar } from "../components/Navbar";
-import { apiFetch } from "../services/api";
+import { apiFetch, getApiErrorMessage } from "../services/api";
 
 type FormValue = string | boolean;
 type RecordData = Record<string, unknown>;
@@ -114,15 +114,6 @@ const simpleEntities: Record<string, SimpleEntityConfig> = {
   },
 };
 
-function errorMessage(data: unknown, fallback: string) {
-  if (data && typeof data === "object") {
-    const body = data as { message?: unknown; error?: { message?: unknown } };
-    if (typeof body.error?.message === "string") return body.error.message;
-    if (typeof body.message === "string") return body.message;
-  }
-  return fallback;
-}
-
 async function request(endpoint: string, options: RequestInit = {}) {
   const response = await apiFetch(endpoint, options);
   if (!response.ok) {
@@ -132,7 +123,7 @@ async function request(endpoint: string, options: RequestInit = {}) {
     } catch {
       data = undefined;
     }
-    throw new Error(errorMessage(data, `A solicitação falhou (HTTP ${response.status}).`));
+    throw new Error(getApiErrorMessage(data, `A solicitação falhou (HTTP ${response.status}).`));
   }
   if (response.status === 204) return null;
   return response.json();

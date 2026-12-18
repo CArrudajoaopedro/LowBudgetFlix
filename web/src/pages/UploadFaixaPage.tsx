@@ -2,7 +2,7 @@ import { useEffect, useState, type SubmitEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Navbar } from "../components/Navbar";
 import { getToken } from "../services/auth.service";
-import { apiFetch } from "../services/api";
+import { apiFetch, getApiErrorMessage } from "../services/api";
 
 type AlvoTipo = "conteudos" | "episodios";
 type TipoFaixa = "video" | "legenda" | "thumbnail";
@@ -19,12 +19,7 @@ async function requestData(endpoint: string): Promise<unknown> {
     data = undefined;
   }
   if (!response.ok) {
-    if (data && typeof data === "object") {
-      const body = data as { message?: unknown; error?: { message?: unknown } };
-      if (typeof body.error?.message === "string") throw new Error(body.error.message);
-      if (typeof body.message === "string") throw new Error(body.message);
-    }
-    throw new Error(`A solicitação falhou (HTTP ${response.status}).`);
+    throw new Error(getApiErrorMessage(data, `A solicitação falhou (HTTP ${response.status}).`));
   }
   return data;
 }
@@ -270,19 +265,7 @@ export function UploadFaixaPage() {
         handleSelecionarArquivo(null);
         setProgresso(100);
       } else {
-        const detalheZod = Array.isArray(resposta.detalhes)
-          ? resposta.detalhes.map((detail) => {
-            if (!detail || typeof detail !== "object") return "";
-            const detalhe = detail as RecordData;
-            return `${String(detalhe.campo ?? "")}: ${String(detalhe.mensagem ?? "")}`;
-          }).filter(Boolean).join(" | ")
-          : "";
-        setErro(
-          detalheZod ||
-            (typeof resposta.erro === "string" ? resposta.erro : "") ||
-            (typeof resposta.message === "string" ? resposta.message : "") ||
-            `Falha no upload (HTTP ${xhr.status}).`
-        );
+        setErro(getApiErrorMessage(resposta, `Falha no upload (HTTP ${xhr.status}).`));
       }
     };
 

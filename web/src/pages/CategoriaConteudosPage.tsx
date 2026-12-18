@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { apiFetch } from "../services/api";
+import { apiFetch, getApiErrorMessage } from "../services/api";
 import { Navbar } from "../components/Navbar";
 import { Pagination } from "../components/Pagination";
 import { CategorySidebar } from "../components/CategoriasSidebar";
@@ -53,7 +53,8 @@ export function CategoriaConteudosPage() {
         }
 
         if (!response.ok) {
-          throw new Error("Não foi possível carregar os conteúdos desta categoria.");
+          const payload = await response.json().catch(() => undefined);
+          throw new Error(getApiErrorMessage(payload, "Não foi possível carregar os conteúdos desta categoria."));
         }
 
         const dados = await response.json();

@@ -78,14 +78,24 @@ export async function getFilteredPaged(
 }
 export async function getById(id: number, db: Pool | PoolClient = pool)
 {
-    const query = "SELECT * FROM conteudos WHERE id = $1;";
+    const query = `SELECT con.*,
+        (
+            SELECT faixa.url_faixa
+            FROM faixas AS faixa
+            WHERE faixa.id_conteudo = con.id
+                AND faixa.tipo = 'thumbnail'
+            ORDER BY faixa.id
+            LIMIT 1
+        ) AS url_thumbnail
+        FROM conteudos AS con
+        WHERE con.id = $1;`;
     const result = await db.query(query, [id]);
     if (!result.rows[0])
     {
         return null;
     }
     const conteudo = new Conteudo(result.rows[0]);
-    return conteudo;
+    return Object.assign(conteudo, { url_thumbnail: result.rows[0].url_thumbnail });
 }
 export async function getCategorias(id_conteudo: number, skip = 0, limit = 100)
 {

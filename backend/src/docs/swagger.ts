@@ -684,7 +684,7 @@ const options: swaggerJSDoc.Options = {
                     security: [{ bearerAuth: [] }],
                     parameters: [{ $ref: '#/components/parameters/Id' }],
                     responses: {
-                        '200': { description: 'Conteúdo encontrado.', content: { 'application/json': { schema: { $ref: '#/components/schemas/Conteudo' } } } },
+                        '200': { description: 'Conteúdo encontrado.', content: { 'application/json': { schema: { $ref: '#/components/schemas/ConteudoComThumbnail' } } } },
                         '400': { ...validationResponse('ID inválido.', {}) },
                         '401': { ...errorResponse('Autenticação ausente ou token inválido/expirado.', { invalidToken: { summary: 'Token inválido ou expirado', code: 'UNAUTHORIZED', message: 'Não autenticado.' } }) },
                         '404': { ...errorResponse('Conteúdo não encontrado.', { notFound: { summary: 'Conteúdo não encontrado', code: 'NOT_FOUND', message: 'Conteúdo não encontrado' } }) },

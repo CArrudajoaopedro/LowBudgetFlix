@@ -78,7 +78,7 @@ export async function getById(id: number)
     {
         throw new appErrors.NotFoundError("Conteúdo não encontrado");
     }
-    const dto = conteudosSchema.ConteudoResponseSchema.parse(conteudo);
+    const dto = conteudosSchema.ConteudoComThumbnailResponseSchema.parse(conteudo);
     return dto;
 }
 
