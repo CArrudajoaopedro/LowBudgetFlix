@@ -73,7 +73,7 @@ export function validateBodySchema(schema: ZodType)
         {
             if (error instanceof ZodError)
             {
-                return res.status(400).json({ errors: error.flatten((val) => val).fieldErrors });
+                return res.status(400).json({ errors: error.flatten((issue) => issue.message).fieldErrors });
             }
             else
             {
@@ -96,7 +96,7 @@ export function validateParamsSchema(schema: ZodType)
         {
             if (error instanceof ZodError)
             {
-                return res.status(400).json({ errors: error.flatten((val) => val).fieldErrors });
+                return res.status(400).json({ errors: error.flatten((issue) => issue.message).fieldErrors });
             }
             else
             {
@@ -119,7 +119,7 @@ export function validateQuerySchema(schema: ZodType)
         {
             if (error instanceof ZodError)
             {
-                return res.status(400).json({ errors: error.flatten((val) => val).fieldErrors });
+                return res.status(400).json({ errors: error.flatten((issue) => issue.message).fieldErrors });
             }
             else
             {
@@ -142,7 +142,7 @@ export function validateHeadersSchema(schema: ZodType)
         {
             if (error instanceof ZodError)
             {
-                return res.status(400).json({ errors: error.flatten((val) => val).fieldErrors });
+                return res.status(400).json({ errors: error.flatten((issue) => issue.message).fieldErrors });
             }
             else
             {
@@ -188,6 +188,10 @@ export function validateUpload(bodySchema: ZodType | undefined, fileSchema?: Zod
                         mensagem: e.message,
                     })),
                 });
+            }
+            if (err instanceof ZodError)
+            {
+                return res.status(400).json({ errors: err.flatten((issue) => issue.message).fieldErrors });
             }
             return res.status(400).json({ erro: "Falha na validação do upload." });
         }

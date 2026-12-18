@@ -56,15 +56,43 @@ async function apiResponse(
 }
 
 function getErrorMessage(payload: unknown, fallback: string) {
-  if (typeof payload !== "object" || payload === null || !("error" in payload)) {
+  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
     return fallback;
   }
 
-  const error = payload.error;
-  if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") {
+  const body = payload as Record<string, unknown>;
+  const error = body.error;
+  if (typeof error === "object" && error !== null && !Array.isArray(error) && "message" in error && typeof error.message === "string") {
     return error.message;
   }
+  if (typeof body.message === "string") return body.message;
+  if (typeof body.erro === "string") return body.erro;
+
+  const validationErrors = Array.isArray(body.detalhes)
+    ? body.detalhes.flatMap((detail) => {
+        if (typeof detail !== "object" || detail === null || Array.isArray(detail)) return [];
+        const item = detail as Record<string, unknown>;
+        const field = typeof item.campo === "string" ? item.campo : "";
+        const message = typeof item.mensagem === "string"
+          ? item.mensagem
+          : typeof item.message === "string" ? item.message : "";
+        return message ? [field ? `${field}: ${message}` : message] : [];
+      })
+    : isRecord(body.errors)
+      ? Object.entries(body.errors).flatMap(([field, fieldErrors]) => {
+          const errors = Array.isArray(fieldErrors) ? fieldErrors : [fieldErrors];
+          return errors
+            .filter((message): message is string => typeof message === "string")
+            .map((message) => `${field}: ${message}`);
+        })
+      : [];
+  if (validationErrors.length) return validationErrors.join(" | ");
+
   return fallback;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export async function apiRequest<T>(

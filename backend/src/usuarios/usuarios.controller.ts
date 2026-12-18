@@ -28,7 +28,7 @@ export async function getById(req: Request, res: Response, next: NextFunction)
     {
         if (error instanceof z.ZodError)
         {
-            return res.status(400).json({ errors: error.flatten((val) => val).fieldErrors });
+            return res.status(400).json({ errors: error.flatten((issue) => issue.message).fieldErrors });
         }
         else
         {
@@ -70,7 +70,7 @@ export async function remove(req: Request, res: Response, next: NextFunction)
     {
         if (error instanceof z.ZodError)
         {
-            return res.status(400).json({ errors: error.flatten((val) => val).fieldErrors });
+            return res.status(400).json({ errors: error.flatten((issue) => issue.message).fieldErrors });
         }
         else
         {
