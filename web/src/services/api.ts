@@ -1,5 +1,7 @@
 import { getToken, removeToken } from "./auth.service";
 
+const API_URL = import.meta.env.VITE_API_URL || "";
+
 let onUnauthorizedCallback: (() => void) | null = null;
 
 export function setOnUnauthorizedCallback(callback: () => void)
@@ -20,7 +22,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {})
         headers.set("Content-type", "application/json");
     }
     const response = await fetch(
-        endpoint,
+        `${API_URL}${endpoint}`,
         {
             ...options,
             headers,

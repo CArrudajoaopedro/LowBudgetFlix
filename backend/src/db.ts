@@ -2,10 +2,13 @@ import { Pool } from "pg";
 import { loadConfig } from "./config";
 
 const config = loadConfig({databaseUrl: true, jwtSecret: false});
+const isLocal: boolean = config.databaseUrl!.includes("localhost") ||config.databaseUrl!.includes("127.0.0.1");
 export const pool = new Pool(
     {
         connectionString: config.databaseUrl,
-        ssl: {rejectUnauthorized: false},
+        ssl: {
+            rejectUnauthorized: !isLocal
+        },
     }
 );
 
