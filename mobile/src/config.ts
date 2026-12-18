@@ -4,7 +4,7 @@ function getBaseURL()
     if (!host_ip)
     {
         console.error("Erro: EXPO_PUBLIC_HOST_IP não está definido.");
-        process.exit(1)
+        process.exit(1);
     }
     return `http://${host_ip}:3000`;
 }
