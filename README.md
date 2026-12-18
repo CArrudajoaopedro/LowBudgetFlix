@@ -19,7 +19,6 @@ O **LowBudgetFlix** é um clone simplificado de plataforma de streaming de víde
 - Informações adicionais dos filmes como sinopse, elenco, direção, roteiro, data de lançamento e avaliações.
 
 ### Interação
-- Adicionar filmes a "minha lista".
 - Avaliar filmes.
 
 ### Mecanismos de Busca
