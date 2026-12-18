@@ -35,10 +35,24 @@ app.use(artistasRoutes);
 app.use(historicoRoutes);
 app.use(avaliacoesRoutes);
 app.use(creditosRoutes);
+const frontendDistPath = path.resolve(process.cwd(), "../frontend/dist");
+app.use(express.static(frontendDistPath));
+app.get("/{*splat}", (req: Request, res: Response, next: NextFunction) => {
+  if (
+    req.path.startsWith("/api") ||
+    req.path.startsWith("/uploads") ||
+    req.path.startsWith("/api-docs")
+  ) {
+    return next(); // deixa cair no 404 ROUTE_NOT_FOUND logo abaixo
+  }
+  res.sendFile(path.join(frontendDistPath, "index.html"));
+});
 app.use((req: Request, res: Response, next: NextFunction) => {
     const err: AppError = new AppError("A rota solicitada não existe.",
     404, "ROUTE_NOT_FOUND");
     next(err);
 });
 app.use(errorHandler);
-app.listen(config.port, () => {console.log(`Servidor rodando em http://localhost:${config.port}`)});
+app.listen(config.port, "0.0.0.0", () => {
+  console.log(`Servidor rodando na porta ${config.port}`);
+});
